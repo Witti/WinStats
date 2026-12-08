@@ -1,0 +1,61 @@
+# Builds WinStats on every push to main (i.e. after a merge) and publishes it as a Gitea release.
+#
+# Runs on a Linux runner: the .NET SDK can build the Windows (WPF) app there when EnableWindowsTargeting is set.
+# If your Gitea instance has a Windows runner, you can set runs-on to its label instead and drop that property.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  VERSION: 1.0.${{ github.run_number }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      # No release from a red main: the same tests as for pull requests.
+      - name: Test
+        run: dotnet test WinStats.Tests/WinStats.Tests.csproj -c Release
+
+      # Self-contained single file: runs without an installed .NET runtime.
+      - name: Publish
+        run: >
+          dotnet publish WinStats/WinStats.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:EnableWindowsTargeting=true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:Version=${{ env.VERSION }}
+          -o publish
+
+      - name: Package
+        run: |
+          command -v zip >/dev/null || (apt-get update -qq && apt-get install -y -qq zip)
+          zip -j "WinStats-${VERSION}-win-x64.zip" publish/WinStats.exe README.md
+
+      # Uses the runner's automatic token, which may create releases in this repository.
+      - name: Create release
+        uses: akkuman/gitea-release-action@v1
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: WinStats ${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          body: |
+            Automatischer Build von ${{ github.sha }}.
+
+            ${{ github.event.head_commit.message }}
+          files: WinStats-${{ env.VERSION }}-win-x64.zip

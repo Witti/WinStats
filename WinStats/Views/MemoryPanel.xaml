@@ -1,0 +1,89 @@
+<views:PopupWindow x:Class="WinStats.Views.MemoryPanel"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:WinStats.Views"
+        Title="WinStats RAM">
+
+    <Border Style="{StaticResource PanelRoot}">
+        <StackPanel>
+            <TextBlock Text="Arbeitsspeicher" Style="{StaticResource PanelTitle}" />
+            <Border Style="{StaticResource SectionLine}" />
+
+            <!-- Gauge and key facts -->
+            <Grid Margin="0,12,0,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <views:DonutGauge x:Name="Gauge" Width="88" Height="88" />
+                <Grid Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                    <TextBlock Text="Belegt" Style="{StaticResource RowLabel}" />
+                    <TextBlock Text="{Binding Used}" Style="{StaticResource RowValue}" />
+                    <TextBlock Grid.Row="1" Text="Verfügbar" Style="{StaticResource RowLabel}" />
+                    <TextBlock Grid.Row="1" Text="{Binding Available}" Style="{StaticResource RowValue}" />
+                    <TextBlock Grid.Row="2" Text="Gesamt" Style="{StaticResource RowLabel}" />
+                    <TextBlock Grid.Row="2" Text="{Binding Total}" Style="{StaticResource RowValue}" />
+                    <TextBlock Grid.Row="3" Text="Komprimiert" Style="{StaticResource RowLabel}" />
+                    <TextBlock Grid.Row="3" Text="{Binding Compressed}" Style="{StaticResource RowValue}" />
+                    <TextBlock Grid.Row="4" Text="Speicherdruck" Style="{StaticResource RowLabel}" />
+                    <TextBlock Grid.Row="4" Text="{Binding Pressure}" Style="{StaticResource RowValue}" />
+                </Grid>
+            </Grid>
+
+            <Border Style="{StaticResource SectionLine}" />
+            <TextBlock Text="Verlauf" Style="{StaticResource SectionTitle}" />
+            <views:UsageChart x:Name="Chart" Height="64" />
+
+            <Border Style="{StaticResource SectionLine}" />
+            <TextBlock Text="Aufteilung" Style="{StaticResource SectionTitle}" />
+            <views:CompositionBar x:Name="Composition" Height="10" Margin="0,0,0,6" />
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <Rectangle Style="{StaticResource Swatch}" Fill="{DynamicResource Memory}" />
+                    <TextBlock Text="In Verwendung" Style="{StaticResource RowLabel}" />
+                </StackPanel>
+                <TextBlock Text="{Binding InUse}" Style="{StaticResource RowValue}" />
+                <StackPanel Grid.Row="1" Orientation="Horizontal">
+                    <Rectangle Style="{StaticResource Swatch}" Fill="{DynamicResource Modified}" />
+                    <TextBlock Text="Geändert" Style="{StaticResource RowLabel}" />
+                </StackPanel>
+                <TextBlock Grid.Row="1" Text="{Binding Modified}" Style="{StaticResource RowValue}" />
+                <StackPanel Grid.Row="2" Orientation="Horizontal">
+                    <Rectangle Style="{StaticResource Swatch}" Fill="{DynamicResource Standby}" />
+                    <TextBlock Text="Standby (Cache)" Style="{StaticResource RowLabel}" />
+                </StackPanel>
+                <TextBlock Grid.Row="2" Text="{Binding Standby}" Style="{StaticResource RowValue}" />
+                <StackPanel Grid.Row="3" Orientation="Horizontal">
+                    <Rectangle Style="{StaticResource Swatch}" Fill="{DynamicResource Free}" />
+                    <TextBlock Text="Frei" Style="{StaticResource RowLabel}" />
+                </StackPanel>
+                <TextBlock Grid.Row="3" Text="{Binding Free}" Style="{StaticResource RowValue}" />
+            </Grid>
+
+            <Border Style="{StaticResource SectionLine}" />
+            <TextBlock Text="Details" Style="{StaticResource SectionTitle}" />
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                <TextBlock Text="Zugesichert" Style="{StaticResource RowLabel}" />
+                <TextBlock Text="{Binding Committed}" Style="{StaticResource RowValue}" />
+                <TextBlock Grid.Row="1" Text="Ausgelagerter Pool" Style="{StaticResource RowLabel}" />
+                <TextBlock Grid.Row="1" Text="{Binding PagedPool}" Style="{StaticResource RowValue}" />
+                <TextBlock Grid.Row="2" Text="Nicht ausgelagerter Pool" Style="{StaticResource RowLabel}" />
+                <TextBlock Grid.Row="2" Text="{Binding NonPagedPool}" Style="{StaticResource RowValue}" />
+                <TextBlock Grid.Row="3" Text="Seiten von Datenträger" Style="{StaticResource RowLabel}" />
+                <TextBlock Grid.Row="3" Text="{Binding HardFaults}" Style="{StaticResource RowValue}" />
+                <TextBlock Grid.Row="4" Text="Installiert" Style="{StaticResource RowLabel}" />
+                <TextBlock Grid.Row="4" Text="{Binding Installed}" Style="{StaticResource RowValue}" />
+            </Grid>
+
+            <Border Style="{StaticResource SectionLine}" />
+            <TextBlock Text="Top-Prozesse" Style="{StaticResource SectionTitle}" />
+            <ItemsControl ItemsSource="{Binding TopProcesses}" ItemTemplate="{StaticResource ProcessValueRow}" />
+        </StackPanel>
+    </Border>
+</views:PopupWindow>

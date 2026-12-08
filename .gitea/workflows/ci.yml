@@ -1,0 +1,32 @@
+# Checks every pull request: the app must build and all tests must pass.
+# To block merging on a red check, add "CI / Build und Tests" as a required status check
+# in the branch protection of main (repository settings → Branches).
+#
+# Runs on a Linux runner: the tests cover the platform-independent WinStats.Core, and the Windows app
+# itself builds there with EnableWindowsTargeting.
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build und Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Test
+        run: dotnet test WinStats.Tests/WinStats.Tests.csproj -c Release --logger "console;verbosity=normal"
+
+      - name: Build app
+        run: dotnet build WinStats/WinStats.csproj -c Release -p:EnableWindowsTargeting=true
