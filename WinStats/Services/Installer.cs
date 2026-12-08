@@ -54,6 +54,9 @@ public static class Installer
 
         if (settings.Autostart != Autostart.Elevated || interactive) Autostart.Apply(settings, Autostart.Off, AppInfo.InstalledExe);
 
+        // Claude Code must not keep calling an exe that is about to be deleted.
+        if (settings.ShowClaudeLimits) ClaudeMonitor.Disable(settings);
+
         TryDelete(ShortcutPath);
         Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false);
         if (removeSettings && Directory.Exists(AppInfo.SettingsDir)) Directory.Delete(AppInfo.SettingsDir, recursive: true);

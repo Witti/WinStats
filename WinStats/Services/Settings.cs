@@ -31,6 +31,12 @@ public sealed class Settings
     /// <summary>Set when the user chose to run a downloaded exe without installing it.</summary>
     public bool SkipInstallPrompt { get; set; }
 
+    /// <summary>Shows the Claude subscription limits; WinStats is then registered as Claude Code's status line.</summary>
+    public bool ShowClaudeLimits { get; set; }
+
+    /// <summary>The status line command Claude Code had before WinStats replaced it; restored when switched off.</summary>
+    public string? ClaudePreviousStatusLine { get; set; }
+
     public bool ShowCpuInTaskbar { get; set; } = true;
 
     public bool ShowMemoryInTaskbar { get; set; } = true;

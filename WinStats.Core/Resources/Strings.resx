@@ -160,4 +160,18 @@
   <data name="Setup_Uninstall" xml:space="preserve"><value>Uninstall</value></data>
   <data name="Setup_CloseFirst" xml:space="preserve"><value>WinStats is still running and could not be closed. Quit it from its menu and try again.</value></data>
   <data name="Setup_Failed" xml:space="preserve"><value>That did not work: {0}</value></data>
+  <data name="Claude_Title" xml:space="preserve"><value>Claude limits</value></data>
+  <data name="Claude_Session" xml:space="preserve"><value>5-hour limit</value></data>
+  <data name="Claude_Week" xml:space="preserve"><value>Weekly limit</value></data>
+  <data name="Claude_Used" xml:space="preserve"><value>used</value></data>
+  <data name="Claude_ResetsIn" xml:space="preserve"><value>resets in {0}</value></data>
+  <data name="Claude_HasReset" xml:space="preserve"><value>has been reset</value></data>
+  <data name="Claude_NotReported" xml:space="preserve"><value>not reported</value></data>
+  <data name="Claude_UpdatedAgo" xml:space="preserve"><value>as of {0} ago</value></data>
+  <data name="Claude_JustNow" xml:space="preserve"><value>just updated</value></data>
+  <data name="Claude_NoData" xml:space="preserve"><value>No data yet. Send a message in Claude Code in a terminal; the limits arrive with its first answer.</value></data>
+  <data name="Claude_Note" xml:space="preserve"><value>Reported by Claude Code while it is in use, for Pro and Max plans. Usage elsewhere shows up with the next report.</value></data>
+  <data name="Menu_Claude" xml:space="preserve"><value>CLAUDE</value></data>
+  <data name="Menu_ClaudeSwitch" xml:space="preserve"><value>Show Claude limits</value></data>
+  <data name="Menu_ClaudeHint" xml:space="preserve"><value>sets WinStats as the status line of Claude Code</value></data>
 </root>

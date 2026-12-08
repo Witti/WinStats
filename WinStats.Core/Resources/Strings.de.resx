@@ -160,4 +160,18 @@
   <data name="Setup_Uninstall" xml:space="preserve"><value>Deinstallieren</value></data>
   <data name="Setup_CloseFirst" xml:space="preserve"><value>WinStats läuft noch und ließ sich nicht beenden. Beende es über sein Menü und versuch es noch einmal.</value></data>
   <data name="Setup_Failed" xml:space="preserve"><value>Das hat nicht geklappt: {0}</value></data>
+  <data name="Claude_Title" xml:space="preserve"><value>Claude-Limits</value></data>
+  <data name="Claude_Session" xml:space="preserve"><value>5-Stunden-Limit</value></data>
+  <data name="Claude_Week" xml:space="preserve"><value>Wochen-Limit</value></data>
+  <data name="Claude_Used" xml:space="preserve"><value>verbraucht</value></data>
+  <data name="Claude_ResetsIn" xml:space="preserve"><value>wird in {0} zurückgesetzt</value></data>
+  <data name="Claude_HasReset" xml:space="preserve"><value>wurde zurückgesetzt</value></data>
+  <data name="Claude_NotReported" xml:space="preserve"><value>nicht gemeldet</value></data>
+  <data name="Claude_UpdatedAgo" xml:space="preserve"><value>Stand vor {0}</value></data>
+  <data name="Claude_JustNow" xml:space="preserve"><value>gerade aktualisiert</value></data>
+  <data name="Claude_NoData" xml:space="preserve"><value>Noch keine Daten. Schick in Claude Code im Terminal eine Nachricht; die Limits kommen mit der ersten Antwort.</value></data>
+  <data name="Claude_Note" xml:space="preserve"><value>Gemeldet von Claude Code, solange es benutzt wird, für Pro- und Max-Abos. Verbrauch an anderer Stelle erscheint mit der nächsten Meldung.</value></data>
+  <data name="Menu_Claude" xml:space="preserve"><value>CLAUDE</value></data>
+  <data name="Menu_ClaudeSwitch" xml:space="preserve"><value>Claude-Limits anzeigen</value></data>
+  <data name="Menu_ClaudeHint" xml:space="preserve"><value>trägt WinStats als Statuszeile in Claude Code ein</value></data>
 </root>

@@ -61,6 +61,20 @@
             </Grid>
         </StackPanel>
 
+        <!-- Claude subscription limits: 5-hour window and week; both lines open the Claude panel. -->
+        <StackPanel x:Name="ClaudeSection" VerticalAlignment="Center" Margin="0,0,4,0" Visibility="Collapsed">
+            <Grid x:Name="ClaudeSessionRow" Style="{StaticResource Section}" Width="78" Height="22">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <TextBlock Text="5h" Style="{StaticResource Label}" />
+                <TextBlock x:Name="ClaudeSessionText" Grid.Column="1" Text="–" HorizontalAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0" />
+            </Grid>
+            <Grid x:Name="ClaudeWeekRow" Style="{StaticResource Section}" Width="78" Height="22">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <TextBlock Text="7d" Style="{StaticResource Label}" />
+                <TextBlock x:Name="ClaudeWeekText" Grid.Column="1" Text="–" HorizontalAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0" />
+            </Grid>
+        </StackPanel>
+
         <!-- Network: both lines open the network panel. -->
         <Grid x:Name="NetworkSection" Style="{StaticResource Section}" Width="132">
             <Grid VerticalAlignment="Center" Margin="6,0,6,0">

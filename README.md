@@ -40,8 +40,26 @@ The tray icon also shows the network rates (as numbers or a small history chart)
 - **Network:** rates, history, totals since startup, interface, addresses, latency and jitter,
   top processes by traffic
 
+- **Claude limits** (optional, off by default): how much of the 5-hour and the weekly limit of a Claude Pro or Max
+  subscription is used, and when each resets
+
 Apart from network traffic per process (ETW kernel events), nothing needs administrator rights.
 The public IP is only looked up when that is switched on in the menu.
+
+## Claude limits
+
+Switching on "Show Claude limits" in the menu registers WinStats as the
+[status line](https://code.claude.com/docs/en/statusline) of Claude Code in `~/.claude/settings.json`. Claude Code
+then passes its usage limits to `WinStats.exe --claude-statusline` whenever it refreshes the status line; WinStats
+stores them and prints a line such as `Opus · 5h 42% · 7d 18%` for Claude Code to show. This is the documented way
+to get these numbers; WinStats does not read Claude's sign-in data or call any Anthropic service.
+
+- The numbers arrive with the first answer of a Claude Code session and update while it is used in a terminal.
+  In between, WinStats shows the last report with its age; usage elsewhere (claude.ai, other devices) appears with
+  the next report.
+- Claude Code only reports limits for Pro and Max subscriptions.
+- A status line you already had is replaced while the option is on and put back when you switch it off or uninstall
+  WinStats. The original settings file is kept once as `settings.json.winstats-backup`.
 
 ## Languages
 

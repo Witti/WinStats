@@ -31,6 +31,9 @@ public sealed class AppController : IDisposable
     private readonly MemoryPanel _memoryPanel;
     private readonly StoragePanel _storagePanel;
     private readonly GpuPanel _gpuPanel;
+    private readonly ClaudePanel _claudePanel;
+    private readonly ClaudeMonitor _claude = new();
+    private ClaudeLimits? _claudeSample; // snapshots show sample limits instead of the user's
     private readonly UpdateService _updates = new();
     private readonly MenuPanel _menu;
     private readonly TrayIcon _tray;
@@ -49,6 +52,7 @@ public sealed class AppController : IDisposable
         _memoryPanel = new MemoryPanel();
         _storagePanel = new StoragePanel();
         _gpuPanel = new GpuPanel();
+        _claudePanel = new ClaudePanel();
 
         _menu = new MenuPanel(_settings, _traffic.IsAvailable);
         _menu.ElevationRequested += RestartElevated;
@@ -71,6 +75,8 @@ public sealed class AppController : IDisposable
 
         // Keeps the autostart entry pointing at this exe after a reinstall or move.
         if (!AppInfo.IsDevBuild) Autostart.Refresh(_settings, AppInfo.ExePath);
+        // Same for the status line entry in Claude Code's settings.
+        if (!AppInfo.IsDevBuild && _settings.ShowClaudeLimits) ClaudeMonitor.Enable(_settings);
 
         _tray = new TrayIcon(_settings);
         _tray.Clicked += () => _networkPanel.Toggle();
@@ -150,6 +156,7 @@ public sealed class AppController : IDisposable
         Module.Cpu => _cpuPanel,
         Module.Memory => _memoryPanel,
         Module.Gpu => _gpuPanel,
+        Module.Claude => _claudePanel,
         Module.Storage => _storagePanel,
         _ => _networkPanel,
     };
@@ -227,12 +234,21 @@ public sealed class AppController : IDisposable
         double[] diskRead = _storage.ReadHistory.ToArray(), diskWrite = _storage.WriteHistory.ToArray();
         double[] gpuUsage = _gpu.UsageHistory.ToArray();
 
+        bool showClaude = _settings.ShowClaudeLimits || _claudeSample is not null;
+        DateTimeOffset now = DateTimeOffset.Now;
+        ClaudeLimits? claude = showClaude ? _claudeSample ?? _claude.Read() : null;
+        ClaudeLimits? claudeNow = claude?.At(now);
+        ClaudePanelState claudeState = ClaudePanelState.From(claude, now);
+
         var taskbar = new TaskbarValues(
             _settings.ShowCpuInTaskbar ? cpu.Total : null,
             _settings.ShowMemoryInTaskbar ? memory.UsedFraction : null,
             _settings.ShowGpuInTaskbar && _gpu.Adapter is not null ? gpu.Usage : null,
             _settings.ShowDiskInTaskbar ? storage.MaxActive : null,
-            _settings.ShowTaskbarWidget, net.UploadRate, net.DownloadRate);
+            _settings.ShowTaskbarWidget, net.UploadRate, net.DownloadRate,
+            // NaN: the line is shown without a value until Claude Code has reported.
+            showClaude ? claudeNow?.FiveHour?.UsedPercent / 100 ?? double.NaN : null,
+            showClaude ? claudeNow?.Week?.UsedPercent / 100 ?? double.NaN : null);
 
         _ = _dispatcher.BeginInvoke(() =>
         {
@@ -241,6 +257,7 @@ public sealed class AppController : IDisposable
             _memoryPanel.Update(memoryState, memory, memoryUsed);
             _storagePanel.Update(storageState, storage, diskRead, diskWrite);
             _gpuPanel.Update(gpuState, gpu, gpuUsage);
+            _claudePanel.Update(claudeState);
             _tray.Update(net.UploadRate, net.DownloadRate, up, down);
             _widget.Update(taskbar);
         });
@@ -287,7 +304,9 @@ public sealed class AppController : IDisposable
     public async Task SnapshotAsync(string directory)
     {
         Directory.CreateDirectory(directory);
-        PopupWindow[] panels = [_networkPanel, _cpuPanel, _memoryPanel, _storagePanel, _gpuPanel, _menu];
+        // Sample limits: one window in the warning range, one low, reported a few minutes ago.
+        _claudeSample = new ClaudeLimits(new ClaudeWindow(78, DateTimeOffset.Now.AddHours(2.2)), new ClaudeWindow(31, DateTimeOffset.Now.AddDays(3.4)), DateTimeOffset.Now.AddMinutes(-4), "Opus");
+        PopupWindow[] panels = [_networkPanel, _cpuPanel, _memoryPanel, _storagePanel, _gpuPanel, _claudePanel, _menu];
         foreach (PopupWindow panel in panels)
         {
             panel.StayOpen = true;
@@ -299,6 +318,7 @@ public sealed class AppController : IDisposable
         _memoryPanel.SavePng(Path.Combine(directory, "panel-ram.png"));
         _storagePanel.SavePng(Path.Combine(directory, "panel-storage.png"));
         _gpuPanel.SavePng(Path.Combine(directory, "panel-gpu.png"));
+        _claudePanel.SavePng(Path.Combine(directory, "panel-claude.png"));
         _menu.SetUpdate(new ReleaseInfo("v9.9.9", "", null)); // sample, to see the update button
         await Task.Delay(300);
         _menu.SavePng(Path.Combine(directory, "menu.png"));
@@ -323,7 +343,7 @@ public sealed class AppController : IDisposable
             chart.Save(Path.Combine(directory, $"tray-chart-{size}.png"));
         }
         // Widest realistic values, to check nothing gets cut off; 82 % shows the warning colour.
-        var sample = new TaskbarValues(0.82, 0.47, 0.96, 0.03, true, 999 * 1024, 88.8 * 1024 * 1024);
+        var sample = new TaskbarValues(0.82, 0.47, 0.96, 0.03, true, 999 * 1024, 88.8 * 1024 * 1024, 0.78, 0.31);
         _widget.SavePreview(Path.Combine(directory, "taskbar-widget.png"), sample, lightTaskbar: false);
         _widget.SavePreview(Path.Combine(directory, "taskbar-widget-light.png"), sample, lightTaskbar: true);
         Application.Current.Shutdown();

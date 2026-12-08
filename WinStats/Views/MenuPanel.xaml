@@ -74,6 +74,15 @@
                 </StackPanel>
             </CheckBox>
 
+            <!-- Claude -->
+            <TextBlock Text="{views:Tr Menu_Claude}" Style="{StaticResource Heading}" />
+            <CheckBox x:Name="ClaudeSwitch" Style="{StaticResource Switch}" Click="OnClaudeClicked">
+                <StackPanel>
+                    <TextBlock Text="{views:Tr Menu_ClaudeSwitch}" />
+                    <TextBlock Text="{views:Tr Menu_ClaudeHint}" Style="{StaticResource Hint}" TextWrapping="Wrap" />
+                </StackPanel>
+            </CheckBox>
+
             <!-- General -->
             <TextBlock Text="{views:Tr Menu_General}" Style="{StaticResource Heading}" />
             <CheckBox x:Name="AutostartSwitch" Style="{StaticResource Switch}" Click="OnAutostartClicked"

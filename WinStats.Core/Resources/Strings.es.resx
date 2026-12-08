@@ -160,4 +160,18 @@
   <data name="Setup_Uninstall" xml:space="preserve"><value>Desinstalar</value></data>
   <data name="Setup_CloseFirst" xml:space="preserve"><value>WinStats sigue en ejecución y no se pudo cerrar. Sal desde su menú e inténtalo de nuevo.</value></data>
   <data name="Setup_Failed" xml:space="preserve"><value>No ha funcionado: {0}</value></data>
+  <data name="Claude_Title" xml:space="preserve"><value>Límites de Claude</value></data>
+  <data name="Claude_Session" xml:space="preserve"><value>Límite de 5 horas</value></data>
+  <data name="Claude_Week" xml:space="preserve"><value>Límite semanal</value></data>
+  <data name="Claude_Used" xml:space="preserve"><value>usado</value></data>
+  <data name="Claude_ResetsIn" xml:space="preserve"><value>se restablece en {0}</value></data>
+  <data name="Claude_HasReset" xml:space="preserve"><value>se ha restablecido</value></data>
+  <data name="Claude_NotReported" xml:space="preserve"><value>no informado</value></data>
+  <data name="Claude_UpdatedAgo" xml:space="preserve"><value>hace {0}</value></data>
+  <data name="Claude_JustNow" xml:space="preserve"><value>recién actualizado</value></data>
+  <data name="Claude_NoData" xml:space="preserve"><value>Aún no hay datos. Envía un mensaje en Claude Code en una terminal; los límites llegan con su primera respuesta.</value></data>
+  <data name="Claude_Note" xml:space="preserve"><value>Informado por Claude Code mientras se usa, para los planes Pro y Max. El uso en otros sitios aparece con el siguiente informe.</value></data>
+  <data name="Menu_Claude" xml:space="preserve"><value>CLAUDE</value></data>
+  <data name="Menu_ClaudeSwitch" xml:space="preserve"><value>Mostrar los límites de Claude</value></data>
+  <data name="Menu_ClaudeHint" xml:space="preserve"><value>establece WinStats como línea de estado de Claude Code</value></data>
 </root>

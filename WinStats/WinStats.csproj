@@ -38,6 +38,15 @@
     <AssemblyMetadata Include="UpdateFeed" Value="$(UpdateFeed)" />
   </ItemGroup>
 
+  <!-- Program.Main is the entry point (it handles the status line mode before WPF starts), so App.xaml is a plain page. -->
+  <PropertyGroup>
+    <StartupObject>WinStats.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\WinStats.Core\WinStats.Core.csproj" />
   </ItemGroup>

@@ -56,6 +56,19 @@ public partial class MenuPanel : PopupWindow
         UpdateButton.IsEnabled = !busy;
     }
 
+    /// <summary>
+    /// Switching the Claude limits on or off edits Claude Code's settings file; if that fails,
+    /// the switch falls back to what is really set.
+    /// </summary>
+    private void OnClaudeClicked(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        if (ClaudeSwitch.IsChecked == true) ClaudeMonitor.Enable(_settings);
+        else ClaudeMonitor.Disable(_settings);
+        Load();
+        SettingsChanged?.Invoke();
+    }
+
     private void OnUpdateClick(object sender, RoutedEventArgs e)
     {
         if (_update is not null) UpdateRequested?.Invoke(_update);
@@ -166,6 +179,7 @@ public partial class MenuPanel : PopupWindow
             AutostartAdminSwitch.IsChecked = _settings.Autostart == Autostart.Elevated;
             AutostartAdminSwitch.IsEnabled = _settings.Autostart != Autostart.Off;
             UpdatesSwitch.IsChecked = _settings.CheckForUpdates;
+            ClaudeSwitch.IsChecked = _settings.ShowClaudeLimits;
         }
         finally
         {

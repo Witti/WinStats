@@ -8,11 +8,12 @@ using WinStats.Services;
 
 namespace WinStats.Views;
 
-public enum Module { Cpu, Memory, Gpu, Storage, Network }
+public enum Module { Cpu, Memory, Gpu, Storage, Network, Claude }
 
-/// <summary>What the taskbar shows in one update; a null load hides that line.</summary>
+/// <summary>What the taskbar shows in one update; a null load hides that line, NaN shows it without a value yet.</summary>
 public readonly record struct TaskbarValues(
-    double? Cpu, double? Memory, double? Gpu, double? Disk, bool ShowNetwork, double UploadRate, double DownloadRate);
+    double? Cpu, double? Memory, double? Gpu, double? Disk, bool ShowNetwork, double UploadRate, double DownloadRate,
+    double? ClaudeSession = null, double? ClaudeWeek = null);
 
 /// <summary>
 /// CPU, RAM and network rates in normal-sized text, sitting on the taskbar just left of the notification area.
@@ -51,6 +52,7 @@ public partial class TaskbarWidget : Window
         Hook(GpuRow, Module.Gpu);
         Hook(DiskRow, Module.Storage);
         Hook(NetworkSection, Module.Network);
+        Hook(ClaudeSection, Module.Claude);
         MouseRightButtonUp += (_, e) =>
         {
             e.Handled = true;
@@ -74,7 +76,7 @@ public partial class TaskbarWidget : Window
     {
         Show(v, UsesLightTaskbar());
 
-        bool any = v.Cpu is not null || v.Memory is not null || v.Gpu is not null || v.Disk is not null || v.ShowNetwork;
+        bool any = v.Cpu is not null || v.Memory is not null || v.Gpu is not null || v.Disk is not null || v.ShowNetwork || v.ClaudeSession is not null;
         if (!any || !TryGetPlacement(out Rect placement) || ForegroundIsFullscreen())
         {
             if (IsVisible) Hide();
@@ -102,6 +104,9 @@ public partial class TaskbarWidget : Window
         SetLoad(RamRow, RamText, v.Memory, text);
         SetLoad(GpuRow, GpuText, v.Gpu, text);
         SetLoad(DiskRow, DiskText, v.Disk, text);
+        SetLoad(ClaudeSessionRow, ClaudeSessionText, v.ClaudeSession, text);
+        SetLoad(ClaudeWeekRow, ClaudeWeekText, v.ClaudeWeek, text);
+        ClaudeSection.Visibility = v.ClaudeSession is not null || v.ClaudeWeek is not null ? Visibility.Visible : Visibility.Collapsed;
         LoadSection.Visibility = v.Cpu is not null || v.Memory is not null ? Visibility.Visible : Visibility.Collapsed;
         LoadSection2.Visibility = v.Gpu is not null || v.Disk is not null ? Visibility.Visible : Visibility.Collapsed;
 
@@ -116,7 +121,7 @@ public partial class TaskbarWidget : Window
     {
         row.Visibility = load is null ? Visibility.Collapsed : Visibility.Visible;
         if (load is not { } l) return;
-        value.Text = Fmt.Percent(l);
+        value.Text = double.IsNaN(l) ? "–" : Fmt.Percent(l);
         value.Foreground = LoadBrush(l, normal);
     }
 
