@@ -78,6 +78,8 @@ public partial class App : Application
 
         _controller = new AppController(ReleaseSingleInstance);
         if (theme is not null || palette is not null) _controller.OverrideTheme(theme, palette);
+        // "--demo" shows sample data where the real one is personal; for screenshots that get published.
+        _controller.Demo = e.Args.Contains("--demo");
         _controller.Start();
         if (snapshotDir is not null) _ = _controller.SnapshotAsync(snapshotDir);
     }

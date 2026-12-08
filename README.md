@@ -1,6 +1,34 @@
-# WinStats
+<p align="center">
+  <img src="docs/icon.png" width="112" alt="WinStats icon">
+</p>
 
-System monitor for the Windows taskbar, inspired by [Stats](https://github.com/exelban/stats) for macOS.
+<h1 align="center">WinStats</h1>
+
+<p align="center">
+  System monitor for the Windows taskbar, inspired by <a href="https://github.com/exelban/stats">Stats</a> for macOS.<br>
+  CPU, memory, graphics card, storage, network, sensors, batteries and Claude limits, one click away.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Witti/WinStats/releases/latest"><b>Download the latest release</b></a>
+</p>
+
+<p align="center">
+  <img src="docs/taskbar.png" width="720" alt="The values on the taskbar: CPU, RAM, GPU, SSD, temperature, battery, Claude limits and network rates">
+</p>
+
+![The CPU, memory, graphics card, storage and network panels](docs/panels.png)
+
+<details>
+<summary><b>More screenshots:</b> sensors, Claude limits, batteries, the menu, and the light theme</summary>
+
+![The sensors, Claude limits and battery panels next to two pages of the menu](docs/more.png)
+
+![The CPU, memory and graphics card panels and the menu in the light theme](docs/light.png)
+
+</details>
+
+The screenshots use sample data for addresses and program names.
 
 ## Install
 
@@ -105,7 +133,8 @@ dotnet run --project WinStats
 
 `WinStats.exe --snapshot <folder>` writes all panels, the menu and the taskbar values as PNG files and exits.
 For that run, `--theme Dark|Light|System`, `--palette <id>` and `--lang en|de|fr|es` choose a theme and language
-without saving them.
+without saving them, and `--demo` replaces addresses and program names by sample data, which is how the
+screenshots above were made.
 
 Settings are stored in `%APPDATA%\WinStats\settings.json`, the data usage history in `traffic.json` next to it,
 errors in `error.log`.

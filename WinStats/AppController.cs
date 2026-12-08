@@ -52,6 +52,9 @@ public sealed class AppController : IDisposable
 
     private ClaudeLimits? _claudeSample; // snapshots show sample limits instead of the user's
     private bool _snapshotMode;
+
+    /// <summary>Replaces personal details by sample data, for screenshots that get published (see DemoData).</summary>
+    public bool Demo { get; set; }
     private long _tick;
 
     public AppController(Action releaseSingleInstance)
@@ -296,6 +299,16 @@ public sealed class AppController : IDisposable
             TaskbarItems(cpu, memory, gpu, storage, temperature, battery, showClaude, claudeNow),
             _settings.ShowTaskbarWidget, net.UploadRate, net.DownloadRate);
         var layout = new TaskbarLayout(_settings.TaskbarSize, _settings.TaskbarCompact, _settings.TaskbarNetworkFirst);
+        if (Demo)
+        {
+            netState = DemoData.Network(netState);
+            cpuState = DemoData.Cpu(cpuState);
+            memoryState = DemoData.Memory(memoryState);
+            storageState = DemoData.Storage(storageState);
+            gpuState = DemoData.Gpu(gpuState);
+            batteryState = DemoData.Battery(batteryState);
+        }
+
         List<IntPtr> taskbars = Desktop.Taskbars();
         IntPtr fullscreen = Desktop.FullscreenMonitor();
         string overlayText = OverlayText(cpu, memory, gpu);
@@ -527,7 +540,9 @@ public sealed class AppController : IDisposable
         ];
         foreach (var (panel, name) in files) panel.SavePng(Path.Combine(directory, name));
 
-        _menu.SetUpdate(new ReleaseInfo("v9.9.9", "", null)); // sample, to see the update button
+        // A sample release, to see the update button; published screenshots show the menu as it normally is.
+        if (!Demo) _menu.SetUpdate(new ReleaseInfo("v9.9.9", "", null));
+        if (_paletteOverride is not null) _menu.ShowSelectedPalette(_paletteOverride);
         for (int page = 0; page < 3; page++)
         {
             _menu.ShowPage(page);
@@ -568,6 +583,7 @@ public sealed class AppController : IDisposable
         preview.SavePreview(Path.Combine(directory, "taskbar-widget-light.png"), sample, new TaskbarLayout("Medium", false, false), lightTaskbar: true);
         preview.SavePreview(Path.Combine(directory, "taskbar-widget-compact.png"), sample, new TaskbarLayout("Medium", true, false), lightTaskbar: false);
         preview.SavePreview(Path.Combine(directory, "taskbar-widget-large.png"), sample, new TaskbarLayout("Large", false, true), lightTaskbar: false);
+        preview.SavePreview(Path.Combine(directory, "taskbar-widget@2x.png"), sample, new TaskbarLayout("Medium", false, false), lightTaskbar: false, scale: 2);
         preview.SavePreview(Path.Combine(directory, "taskbar-widget-small.png"), sample, new TaskbarLayout("Small", false, false), lightTaskbar: false);
         Application.Current.Shutdown();
     }

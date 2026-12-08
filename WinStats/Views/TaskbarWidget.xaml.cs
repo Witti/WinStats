@@ -212,7 +212,7 @@ public partial class TaskbarWidget : Window
     }
 
     /// <summary>Renders the widget on a taskbar-coloured background to a PNG, without showing it (for snapshots).</summary>
-    public void SavePreview(string path, TaskbarContent content, TaskbarLayout layout, bool lightTaskbar)
+    public void SavePreview(string path, TaskbarContent content, TaskbarLayout layout, bool lightTaskbar, double scale = 1)
     {
         Show(content, layout, lightTaskbar);
 
@@ -228,7 +228,7 @@ public partial class TaskbarWidget : Window
         var size = new Size(Math.Ceiling(host.DesiredSize.Width), 48);
         host.Arrange(new Rect(size));
 
-        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)size.Width, (int)size.Height, 96, 96, PixelFormats.Pbgra32);
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)(size.Width * scale), (int)(size.Height * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
         bitmap.Render(host);
         var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
         encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));

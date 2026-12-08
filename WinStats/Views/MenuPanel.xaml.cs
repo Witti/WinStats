@@ -252,6 +252,15 @@ public partial class MenuPanel : PopupWindow
         GeneralPage.Visibility = sender == PageGeneral ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    /// <summary>Marks a palette as selected without saving it; used for snapshots taken with another palette.</summary>
+    public void ShowSelectedPalette(string id)
+    {
+        _loading = true;
+        foreach (RadioButton swatch in _swatches) swatch.IsChecked = (string)swatch.Tag == id;
+        PaletteName.Text = Theme.PaletteFor(id).Name;
+        _loading = false;
+    }
+
     /// <summary>Shows one of the three pages (0-2); used for snapshots.</summary>
     public void ShowPage(int index)
     {
