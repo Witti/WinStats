@@ -7,7 +7,11 @@ public sealed record ValueRow(string Name, System.Windows.Media.ImageSource? Ico
 
 internal static class Fmt
 {
-    public static string Percent(double fraction) => $"{fraction * 100:0} %";
+    /// <summary>"12%" in English, "12 %" in German, French and Spanish.</summary>
+    public static string Percent(double fraction) => Loc.F("Format_Percent", fraction * 100);
+
+    /// <summary>Like <see cref="Percent"/> with one decimal, for small shares such as a process's CPU time.</summary>
+    public static string PercentPrecise(double fraction) => Loc.F("Format_PercentPrecise", fraction * 100);
 
     public static string Count(long value) => value.ToString("N0");
 }
@@ -32,8 +36,8 @@ public sealed record CpuPanelState(
     public static CpuPanelState From(CpuMonitor cpu, CpuSnapshot s, IReadOnlyList<ProcessValue> top)
     {
         string cores = cpu.IsHybrid
-            ? $"{cpu.PerformanceCoreCount} P + {cpu.EfficiencyCoreCount} E · {cpu.LogicalProcessors} Threads"
-            : $"{cpu.PhysicalCores} Kerne · {cpu.LogicalProcessors} Threads";
+            ? Loc.F("Cpu_CoresHybrid", cpu.PerformanceCoreCount, cpu.EfficiencyCoreCount, cpu.LogicalProcessors)
+            : Loc.F("Cpu_CoresPlain", cpu.PhysicalCores, cpu.LogicalProcessors);
 
         return new CpuPanelState(
             Name: cpu.Name,
@@ -49,7 +53,7 @@ public sealed record CpuPanelState(
             Processes: Fmt.Count(s.Processes),
             Threads: Fmt.Count(s.Threads),
             Handles: Fmt.Count(s.Handles),
-            TopProcesses: top.Select(p => new ValueRow(p.Name, p.Icon, $"{p.Value * 100:0.0} %")).ToList());
+            TopProcesses: top.Select(p => new ValueRow(p.Name, p.Icon, Fmt.PercentPrecise(p.Value))).ToList());
     }
 }
 
@@ -61,6 +65,7 @@ public sealed record StoragePanelState(
     string Write,
     string Active,
     string SystemDrive,
+    string SystemDriveUsedLabel,
     string TotalRead,
     string TotalWritten,
     IReadOnlyList<VolumeRow> Volumes,
@@ -75,9 +80,11 @@ public sealed record StoragePanelState(
             string title = string.IsNullOrWhiteSpace(v.Label) ? $"{v.Letter}:" : $"{v.Letter}:  {v.Label}";
             // Model and type on the left (may be trimmed), health and activity on the right (always visible).
             string details = string.Join(" · ", new[] { v.DiskKind, v.DiskName }.Where(t => t.Length > 0 && t != "–"));
-            string status = v.Health.Length > 0 ? $"{v.Health} · {Fmt.Percent(v.Active)} aktiv" : $"{Fmt.Percent(v.Active)} aktiv";
+            string active = Loc.F("Storage_Active", Fmt.Percent(v.Active));
+            string status = v.Health.Length > 0 ? $"{v.Health} · {active}" : active;
             var fill = v.UsedFraction >= 0.9 ? critical : v.UsedFraction >= 0.8 ? warning : normal;
-            return new VolumeRow(title, $"{ByteFormat.Size(v.Free)} frei von {ByteFormat.Size(v.Size)}", details, status, v.UsedFraction, fill);
+            string free = Loc.F("Storage_FreeOf", ByteFormat.Size(v.Free), ByteFormat.Size(v.Size));
+            return new VolumeRow(title, free, details, status, v.UsedFraction, fill);
         }).ToList();
 
         return new StoragePanelState(
@@ -85,6 +92,7 @@ public sealed record StoragePanelState(
             Write: ByteFormat.Rate(s.WriteRate),
             Active: Fmt.Percent(s.MaxActive),
             SystemDrive: $"{systemLetter}:",
+            SystemDriveUsedLabel: Loc.F("Storage_DriveUsed", $"{systemLetter}:"),
             TotalRead: ByteFormat.Size(s.TotalRead),
             TotalWritten: ByteFormat.Size(s.TotalWritten),
             Volumes: volumes,
@@ -117,11 +125,11 @@ public sealed record GpuPanelState(
         long dedicatedTotal = adapter?.DedicatedMemory ?? 0;
 
         return new GpuPanelState(
-            Name: adapter?.Name ?? "Keine Grafikkarte",
+            Name: adapter?.Name ?? Loc.T("Gpu_NoCard"),
             Temperature: sensors.TemperatureC is { } t ? $"{t:0} °C" : "–",
             CoreClock: sensors.CoreClockMhz is { } c ? $"{c:0} MHz" : "–",
             MemoryClock: sensors.MemoryClockMhz is { } m ? $"{m:0} MHz" : "–",
-            Fan: sensors.FanRpm is { } f ? $"{f:N0} U/min" : "steht / –",
+            Fan: sensors.FanRpm is { } f ? Loc.F("Gpu_FanRpm", f) : Loc.T("Gpu_FanStopped"),
             Power: sensors.PowerFraction is { } p ? Fmt.Percent(p) : "–",
             Dedicated: $"{ByteFormat.Size(s.DedicatedUsed)} / {ByteFormat.Size(dedicatedTotal)}",
             DedicatedFraction: dedicatedTotal == 0 ? 0 : (double)s.DedicatedUsed / dedicatedTotal,

@@ -9,13 +9,16 @@ namespace WinStats.Views;
 /// Secondary for upload, writes and system time.
 /// </summary>
 public sealed record Palette(
-    string Id, string Name, Color Primary, Color Secondary, Color Performance, Color Efficiency, Color Modified, Color Standby)
+    string Id, string NameKey, Color Primary, Color Secondary, Color Performance, Color Efficiency, Color Modified, Color Standby)
 {
     /// <summary>
     /// Hand-picked colours for light mode. Without it the dark-mode colours are darkened automatically,
     /// which works for saturated colours but makes greys collapse into one.
     /// </summary>
     public Palette? Light { get; init; }
+
+    /// <summary>The palette's name in the UI language.</summary>
+    public string Name => Loc.T(NameKey);
 }
 
 /// <summary>
@@ -26,14 +29,14 @@ public sealed class Theme
 {
     public static readonly IReadOnlyList<Palette> Palettes =
     [
-        new("standard", "Standard", Rgb(0x0A84FF), Rgb(0xFF453A), Rgb(0xBF5AF2), Rgb(0x30D158), Rgb(0xFF9F0A), Rgb(0x64D2FF)),
-        new("ocean", "Ozean", Rgb(0x00C7BE), Rgb(0x5E5CE6), Rgb(0x64D2FF), Rgb(0x0A84FF), Rgb(0xFFD60A), Rgb(0x9DE8FF)),
-        new("sunset", "Sonnenuntergang", Rgb(0xFF9F0A), Rgb(0xFF375F), Rgb(0xFF6FA8), Rgb(0xFFD60A), Rgb(0xBF5AF2), Rgb(0xFFC48A)),
-        new("forest", "Wald", Rgb(0x34C759), Rgb(0xC69C6D), Rgb(0x30B0C7), Rgb(0x9BD770), Rgb(0xFF9F0A), Rgb(0xB8E6A0)),
-        new("lavender", "Lavendel", Rgb(0xBF5AF2), Rgb(0xFF6482), Rgb(0x8E7CFF), Rgb(0x64D2FF), Rgb(0xFF9F0A), Rgb(0xDCC2FC)),
-        new("mono", "Graustufen", Rgb(0xE5E5EA), Rgb(0x8E8E93), Rgb(0xC7C7CC), Rgb(0xAEAEB2), Rgb(0xC7C7CC), Rgb(0x7C7C80))
+        new("standard", "Palette_Standard", Rgb(0x0A84FF), Rgb(0xFF453A), Rgb(0xBF5AF2), Rgb(0x30D158), Rgb(0xFF9F0A), Rgb(0x64D2FF)),
+        new("ocean", "Palette_Ocean", Rgb(0x00C7BE), Rgb(0x5E5CE6), Rgb(0x64D2FF), Rgb(0x0A84FF), Rgb(0xFFD60A), Rgb(0x9DE8FF)),
+        new("sunset", "Palette_Sunset", Rgb(0xFF9F0A), Rgb(0xFF375F), Rgb(0xFF6FA8), Rgb(0xFFD60A), Rgb(0xBF5AF2), Rgb(0xFFC48A)),
+        new("forest", "Palette_Forest", Rgb(0x34C759), Rgb(0xC69C6D), Rgb(0x30B0C7), Rgb(0x9BD770), Rgb(0xFF9F0A), Rgb(0xB8E6A0)),
+        new("lavender", "Palette_Lavender", Rgb(0xBF5AF2), Rgb(0xFF6482), Rgb(0x8E7CFF), Rgb(0x64D2FF), Rgb(0xFF9F0A), Rgb(0xDCC2FC)),
+        new("mono", "Palette_Mono", Rgb(0xE5E5EA), Rgb(0x8E8E93), Rgb(0xC7C7CC), Rgb(0xAEAEB2), Rgb(0xC7C7CC), Rgb(0x7C7C80))
         {
-            Light = new("mono", "Graustufen", Rgb(0x3A3A3C), Rgb(0x9A9AA0), Rgb(0x48484A), Rgb(0x8E8E93), Rgb(0x636366), Rgb(0xAEAEB2)),
+            Light = new("mono", "Palette_Mono", Rgb(0x3A3A3C), Rgb(0x9A9AA0), Rgb(0x48484A), Rgb(0x8E8E93), Rgb(0x636366), Rgb(0xAEAEB2)),
         },
     ];
 
@@ -120,7 +123,7 @@ public sealed class Theme
         if (id == AccentPaletteId)
         {
             Palette standard = Palettes[0];
-            return standard with { Id = AccentPaletteId, Name = "Windows-Akzentfarbe", Primary = WindowsAccentColor() };
+            return standard with { Id = AccentPaletteId, NameKey = "Palette_Accent", Primary = WindowsAccentColor() };
         }
         return Palettes.FirstOrDefault(p => p.Id == id) ?? Palettes[0];
     }

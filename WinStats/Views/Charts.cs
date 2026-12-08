@@ -122,7 +122,7 @@ public sealed class UsageChart : FrameworkElement
             }
         }
 
-        FormattedText label = Paint.Label(this, "100 %", 9, Paint.Muted);
+        FormattedText label = Paint.Label(this, Fmt.Percent(1), 9, Paint.Muted);
         dc.DrawText(label, new Point(0, 0));
     }
 }

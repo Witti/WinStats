@@ -21,8 +21,8 @@ public sealed record NetworkSnapshot(
     string LocalIPv4,
     string LocalIPv6)
 {
-    public static readonly NetworkSnapshot Offline =
-        new(false, 0, 0, 0, 0, "", "–", "–", "Getrennt", "–", "–", "–", "–");
+    public static NetworkSnapshot Offline =>
+        new(false, 0, 0, 0, 0, "", "–", "–", Loc.T("Network_Disconnected"), "–", "–", "–", "–");
 }
 
 /// <summary>Tracks the interface that carries the default route and its throughput.</summary>
@@ -114,7 +114,7 @@ public sealed class NetworkMonitor
                 InterfaceId: nic.Id,
                 NetworkName: _networkName,
                 InterfaceName: $"{nic.Name} ({KindOf(nic)})",
-                Status: nic.OperationalStatus == OperationalStatus.Up ? "Verbunden" : "Getrennt",
+                Status: Loc.T(nic.OperationalStatus == OperationalStatus.Up ? "Network_Connected" : "Network_Disconnected"),
                 MacAddress: FormatMac(nic.GetPhysicalAddress()),
                 LinkSpeed: FormatSpeed(nic.Speed),
                 LocalIPv4: _localV4?.ToString() ?? "–",
@@ -175,9 +175,9 @@ public sealed class NetworkMonitor
 
     private static string KindOf(NetworkInterface nic) => nic.NetworkInterfaceType switch
     {
-        NetworkInterfaceType.Wireless80211 => "WLAN",
-        NetworkInterfaceType.Ethernet or NetworkInterfaceType.GigabitEthernet => "Ethernet",
-        NetworkInterfaceType.Ppp or NetworkInterfaceType.Tunnel => "VPN/Tunnel",
+        NetworkInterfaceType.Wireless80211 => Loc.T("Network_KindWifi"),
+        NetworkInterfaceType.Ethernet or NetworkInterfaceType.GigabitEthernet => Loc.T("Network_KindEthernet"),
+        NetworkInterfaceType.Ppp or NetworkInterfaceType.Tunnel => Loc.T("Network_KindVpn"),
         var other => other.ToString(),
     };
 

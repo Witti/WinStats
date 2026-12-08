@@ -12,7 +12,7 @@ public sealed record ProcessValue(string Name, ImageSource? Icon, double Value);
 public sealed class ProcessUsage
 {
     private const int MaxRows = 8;
-    private static readonly HashSet<string> Hidden = ["Leerlauf"];
+    private static readonly HashSet<string> Hidden = [SystemProcesses.IdleProcessName];
 
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly int _processors = Environment.ProcessorCount;

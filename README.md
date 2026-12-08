@@ -1,54 +1,62 @@
 # WinStats
 
-Systemmonitor für die Windows-Taskleiste, angelehnt an [Stats](https://github.com/exelban/stats) für macOS.
+System monitor for the Windows taskbar, inspired by [Stats](https://github.com/exelban/stats) for macOS.
 
-## Anzeige in der Taskleiste
+## On the taskbar
 
-Links neben dem Infobereich stehen CPU, RAM, GPU, SSD (aktive Zeit) und Netzwerk-Upload/-Download in normaler
-Schriftgröße. Ein Klick auf eine Zeile öffnet das Panel des Moduls, ein Rechtsklick das Menü. Jede Zeile lässt sich im
-Menü einzeln abschalten. Bei Vollbild-Anwendungen blendet sich die Anzeige aus.
+CPU, RAM, GPU, SSD (active time) and network upload/download sit left of the notification area in normal-sized text.
+Clicking a line opens that module's panel, right-clicking opens the menu. Each line can be switched off in the menu.
+The values hide while a full-screen app is in front.
 
-Das Tray-Symbol zeigt zusätzlich die Netzwerkraten (als Zahlen oder Verlaufsgrafik) und öffnet das Netzwerk-Panel.
+The tray icon also shows the network rates (as numbers or a small history chart) and opens the network panel.
 
-## Module
+## Modules
 
-- **CPU:** Gesamtlast (System/Benutzer), Takt, Kerne, Laufzeit, Verlauf, Last pro Thread mit P- und E-Kernen,
-  Prozesse/Threads/Handles, Top-Prozesse
-- **Arbeitsspeicher:** Belegung, Aufteilung wie im Task-Manager (in Verwendung, geändert, Standby, frei),
-  komprimiert, zugesichert, Pools, Top-Prozesse
-- **Grafikkarte:** Last pro Engine, Temperatur, Lüfter, Leistung, Takt, Grafikspeicher, Top-Prozesse
-- **Speicher:** Laufwerke mit Füllstand, Modell, Zustand und aktiver Zeit, Lese-/Schreibrate, Summen seit Systemstart,
-  Top-Prozesse nach Ein-/Ausgabe
-- **Netzwerk:** Raten, Verlauf, Summen seit Systemstart, Schnittstelle, Adressen, Latenz und Jitter,
-  Top-Prozesse nach Datenverkehr
+- **CPU:** total load (system/user), clock, cores, uptime, history, load per thread with P- and E-cores,
+  processes/threads/handles, top processes
+- **Memory:** usage, composition as in Task Manager (in use, modified, standby, free), compressed, committed,
+  pools, top processes
+- **Graphics card:** load per engine, temperature, fan, power, clocks, video memory, top processes
+- **Storage:** drives with fill level, model, health and active time, read/write rates, totals since startup,
+  top processes by I/O
+- **Network:** rates, history, totals since startup, interface, addresses, latency and jitter,
+  top processes by traffic
 
-Bis auf den Netzwerkverkehr pro Prozess (ETW-Kernel-Events) braucht nichts Administratorrechte.
-Die öffentliche IP wird nur abgefragt, wenn das im Menü eingeschaltet ist.
+Apart from network traffic per process (ETW kernel events), nothing needs administrator rights.
+The public IP is only looked up when that is switched on in the menu.
 
-## Design
+## Languages
 
-Im Menü unter „Design“: hell, dunkel oder wie Windows, dazu die Farbpaletten Standard, Ozean, Sonnenuntergang,
-Wald, Lavendel, Graustufen und Windows-Akzentfarbe.
+English, German, French and Spanish. WinStats follows the Windows display language and falls back to English;
+numbers use the regional format. Texts live in `WinStats.Core/Resources/Strings.<language>.resx`; to add a language,
+add a file with the same keys (the tests check that none is missing) and the language code to
+`SatelliteResourceLanguages` in `WinStats/WinStats.csproj`.
 
-## Bauen und starten
+## Appearance
 
-Voraussetzung: .NET SDK 9.
+In the menu: light, dark or following Windows, plus the colour palettes Default, Ocean, Sunset, Forest, Lavender,
+Grayscale and the Windows accent colour.
+
+## Build and run
+
+Requires the .NET 9 SDK.
 
 ```powershell
 dotnet run --project WinStats
 ```
 
-`WinStats.exe --snapshot <ordner>` schreibt alle Panels und die Taskleisten-Anzeige als PNG und beendet sich wieder;
-`--theme Dark|Light|System` und `--palette <id>` wählen dafür ein Design, ohne es zu speichern.
+`WinStats.exe --snapshot <folder>` writes all panels, the menu and the taskbar values as PNG files and exits.
+For that run, `--theme Dark|Light|System`, `--palette <id>` and `--lang en|de|fr|es` choose a theme and language
+without saving them.
 
-Einstellungen liegen in `%APPDATA%\WinStats\settings.json`, Fehler in `%APPDATA%\WinStats\error.log`.
+Settings are stored in `%APPDATA%\WinStats\settings.json`, errors in `%APPDATA%\WinStats\error.log`.
 
-## Aufbau und Tests
+## Structure and tests
 
-- `WinStats` – die Windows-App (WPF): Datenquellen, Panels, Taskleiste, Tray
-- `WinStats.Core` – plattformunabhängige Logik: Formatierung, Auswertung der Leistungsindikator-Namen,
-  GPU-Lastberechnung, Gruppierung der Prozesslisten, Kontrast der Theme-Farben
-- `WinStats.Tests` – xUnit-Tests für `WinStats.Core`; laufen unter Windows und Linux
+- `WinStats` – the Windows app (WPF): data sources, panels, taskbar, tray
+- `WinStats.Core` – platform-independent logic: translations, formatting, parsing of performance counter names,
+  GPU load calculation, grouping of process lists, contrast of theme colours
+- `WinStats.Tests` – xUnit tests for `WinStats.Core` and the translations; they run on Windows and Linux
 
 ```powershell
 dotnet test WinStats.sln
@@ -56,20 +64,20 @@ dotnet test WinStats.sln
 
 ## Pipelines
 
-Für GitHub (`.github/workflows`) und Gitea (`.gitea/workflows`) gibt es je zwei Workflows:
+There are two workflows each for GitHub (`.github/workflows`) and Gitea (`.gitea/workflows`):
 
-- **CI** prüft jeden Pull Request: Build und alle Tests. Damit ein roter Check das Mergen blockiert, muss er in der
-  Branch-Protection von `main` als erforderliche Statusprüfung eingetragen werden („Build und Tests“).
-- **Release** läuft bei jedem Push auf `main` (also nach jedem Merge): Tests, dann eine eigenständige
-  `WinStats.exe` (ohne installiertes .NET lauffähig) als ZIP in einem neuen Release `v1.0.<Laufnummer>`.
+- **CI** checks every pull request: build and all tests. To block merging on a red check, add it ("Build and test")
+  as a required status check in the branch protection of `main`.
+- **Release** runs on every push to `main` (i.e. after each merge): tests, then a self-contained `WinStats.exe`
+  (runs without an installed .NET) zipped into a new release `v1.0.<run number>`.
 
-Auf GitHub laufen beide auf `windows-latest`. Für Gitea sind sie auf einen Linux-Runner (`ubuntu-latest`) ausgelegt;
-die Windows-App wird dort mit `EnableWindowsTargeting` gebaut. Wer einen Windows-Runner hat, kann `runs-on` umstellen.
+On GitHub both run on `windows-latest`. For Gitea they are set up for a Linux runner (`ubuntu-latest`), which builds
+the Windows app with `EnableWindowsTargeting`. With a Windows runner, change `runs-on` to its label.
 
-## Lizenz
+## License
 
 [MIT](LICENSE) © 2026 Daniel Wittberger.
 
-Verwendete Bibliotheken: [Microsoft.Diagnostics.Tracing.TraceEvent](https://github.com/microsoft/perfview) und
-[System.Management](https://github.com/dotnet/runtime) (beide MIT), für die Tests [xUnit](https://github.com/xunit/xunit)
-(Apache 2.0). WinStats ist von [Stats](https://github.com/exelban/stats) für macOS inspiriert, übernimmt aber keinen Code daraus.
+Libraries used: [Microsoft.Diagnostics.Tracing.TraceEvent](https://github.com/microsoft/perfview) and
+[System.Management](https://github.com/dotnet/runtime) (both MIT), for the tests [xUnit](https://github.com/xunit/xunit)
+(Apache 2.0). WinStats is inspired by [Stats](https://github.com/exelban/stats) for macOS but contains no code from it.

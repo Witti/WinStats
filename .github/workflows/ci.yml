@@ -1,5 +1,5 @@
 # Checks every pull request: the whole solution must build and all tests must pass.
-# To block merging on a red check, mark "Build und Tests" as required in the branch protection of main.
+# To block merging on a red check, mark "Build and test" as required in the branch protection of main.
 name: CI
 
 on:
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build-and-test:
-    name: Build und Tests
+    name: Build and test
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

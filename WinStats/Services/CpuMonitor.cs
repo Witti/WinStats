@@ -142,7 +142,7 @@ public sealed class CpuMonitor
     {
         string? name = Registry.GetValue(
             @"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString", null) as string;
-        if (string.IsNullOrWhiteSpace(name)) return "Prozessor";
+        if (string.IsNullOrWhiteSpace(name)) return Loc.T("Cpu_DefaultName");
         return name.Replace("(R)", "").Replace("(TM)", "").Replace("  ", " ").Trim();
     }
 }

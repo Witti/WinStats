@@ -36,7 +36,7 @@ internal sealed class TrayIcon : IDisposable
         IntPtr handle = bitmap.GetHicon();
         Icon? previous = _icon.Icon;
         _icon.Icon = Icon.FromHandle(handle);
-        _icon.Text = $"Upload {ByteFormat.Rate(uploadRate)}\nDownload {ByteFormat.Rate(downloadRate)}";
+        _icon.Text = $"{Loc.T("Common_Upload")} {ByteFormat.Rate(uploadRate)}\n{Loc.T("Common_Download")} {ByteFormat.Rate(downloadRate)}";
         _icon.Visible = true;
 
         previous?.Dispose();

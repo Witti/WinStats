@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Common_History" xml:space="preserve"><value>Verlauf</value></data>
+  <data name="Common_TopProcesses" xml:space="preserve"><value>Top-Prozesse</value></data>
+  <data name="Common_Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Common_SinceStartup" xml:space="preserve"><value>Seit Systemstart</value></data>
+  <data name="Common_Process" xml:space="preserve"><value>Prozess</value></data>
+  <data name="Common_Upload" xml:space="preserve"><value>Upload</value></data>
+  <data name="Common_Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Common_RestartAsAdmin" xml:space="preserve"><value>Als Administrator neu starten</value></data>
+  <data name="Format_Percent" xml:space="preserve"><value>{0:0} %</value></data>
+  <data name="Format_PercentPrecise" xml:space="preserve"><value>{0:0.0} %</value></data>
+  <data name="Unit_B" xml:space="preserve"><value>B</value></data>
+  <data name="Unit_KB" xml:space="preserve"><value>KB</value></data>
+  <data name="Unit_MB" xml:space="preserve"><value>MB</value></data>
+  <data name="Unit_GB" xml:space="preserve"><value>GB</value></data>
+  <data name="Unit_TB" xml:space="preserve"><value>TB</value></data>
+  <data name="Network_Title" xml:space="preserve"><value>Netzwerk</value></data>
+  <data name="Network_Latency" xml:space="preserve"><value>Latenz</value></data>
+  <data name="Network_Jitter" xml:space="preserve"><value>Jitter</value></data>
+  <data name="Network_UploadTotal" xml:space="preserve"><value>Upload gesamt</value></data>
+  <data name="Network_DownloadTotal" xml:space="preserve"><value>Download gesamt</value></data>
+  <data name="Network_Interface" xml:space="preserve"><value>Schnittstelle</value></data>
+  <data name="Network_Name" xml:space="preserve"><value>Netzwerk</value></data>
+  <data name="Network_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Network_LinkSpeed" xml:space="preserve"><value>Verbindungsrate</value></data>
+  <data name="Network_Mac" xml:space="preserve"><value>MAC-Adresse</value></data>
+  <data name="Network_Addresses" xml:space="preserve"><value>Adressen</value></data>
+  <data name="Network_LocalIp" xml:space="preserve"><value>Lokale IP</value></data>
+  <data name="Network_PublicIp" xml:space="preserve"><value>Öffentliche IP</value></data>
+  <data name="Network_NoTraffic" xml:space="preserve"><value>Gerade kein Datenverkehr</value></data>
+  <data name="Network_NeedsAdmin" xml:space="preserve"><value>Der Datenverkehr pro Prozess ist nur mit Administratorrechten sichtbar.</value></data>
+  <data name="Network_Online" xml:space="preserve"><value>Online</value></data>
+  <data name="Network_Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="Network_Connected" xml:space="preserve"><value>Verbunden</value></data>
+  <data name="Network_Disconnected" xml:space="preserve"><value>Getrennt</value></data>
+  <data name="Network_Off" xml:space="preserve"><value>aus</value></data>
+  <data name="Network_Detecting" xml:space="preserve"><value>wird ermittelt …</value></data>
+  <data name="Network_KindWifi" xml:space="preserve"><value>WLAN</value></data>
+  <data name="Network_KindEthernet" xml:space="preserve"><value>Ethernet</value></data>
+  <data name="Network_KindVpn" xml:space="preserve"><value>VPN/Tunnel</value></data>
+  <data name="Cpu_Title" xml:space="preserve"><value>CPU</value></data>
+  <data name="Cpu_Clock" xml:space="preserve"><value>Takt</value></data>
+  <data name="Cpu_Cores" xml:space="preserve"><value>Kerne</value></data>
+  <data name="Cpu_Uptime" xml:space="preserve"><value>Laufzeit</value></data>
+  <data name="Cpu_PerThread" xml:space="preserve"><value>Auslastung pro Thread</value></data>
+  <data name="Cpu_PerformanceCores" xml:space="preserve"><value>Performance-Kerne</value></data>
+  <data name="Cpu_EfficiencyCores" xml:space="preserve"><value>Effizienz-Kerne</value></data>
+  <data name="Cpu_System" xml:space="preserve"><value>System</value></data>
+  <data name="Cpu_User" xml:space="preserve"><value>Benutzer</value></data>
+  <data name="Cpu_Idle" xml:space="preserve"><value>Leerlauf</value></data>
+  <data name="Cpu_Processes" xml:space="preserve"><value>Prozesse</value></data>
+  <data name="Cpu_Threads" xml:space="preserve"><value>Threads</value></data>
+  <data name="Cpu_Handles" xml:space="preserve"><value>Handles</value></data>
+  <data name="Cpu_CoresHybrid" xml:space="preserve"><value>{0} P + {1} E · {2} Threads</value></data>
+  <data name="Cpu_CoresPlain" xml:space="preserve"><value>{0} Kerne · {1} Threads</value></data>
+  <data name="Cpu_DefaultName" xml:space="preserve"><value>Prozessor</value></data>
+  <data name="Uptime_Days" xml:space="preserve"><value>{0} T {1} Std</value></data>
+  <data name="Uptime_Hours" xml:space="preserve"><value>{0} Std {1} Min</value></data>
+  <data name="Uptime_Minutes" xml:space="preserve"><value>{0} Min</value></data>
+  <data name="Memory_Title" xml:space="preserve"><value>Arbeitsspeicher</value></data>
+  <data name="Memory_Used" xml:space="preserve"><value>Belegt</value></data>
+  <data name="Memory_Available" xml:space="preserve"><value>Verfügbar</value></data>
+  <data name="Memory_Total" xml:space="preserve"><value>Gesamt</value></data>
+  <data name="Memory_Compressed" xml:space="preserve"><value>Komprimiert</value></data>
+  <data name="Memory_Pressure" xml:space="preserve"><value>Speicherdruck</value></data>
+  <data name="Memory_Composition" xml:space="preserve"><value>Aufteilung</value></data>
+  <data name="Memory_InUse" xml:space="preserve"><value>In Verwendung</value></data>
+  <data name="Memory_Modified" xml:space="preserve"><value>Geändert</value></data>
+  <data name="Memory_Standby" xml:space="preserve"><value>Standby (Cache)</value></data>
+  <data name="Memory_Free" xml:space="preserve"><value>Frei</value></data>
+  <data name="Memory_Committed" xml:space="preserve"><value>Zugesichert</value></data>
+  <data name="Memory_PagedPool" xml:space="preserve"><value>Ausgelagerter Pool</value></data>
+  <data name="Memory_NonPagedPool" xml:space="preserve"><value>Nicht ausgelagerter Pool</value></data>
+  <data name="Memory_HardFaults" xml:space="preserve"><value>Seiten von Datenträger</value></data>
+  <data name="Memory_Installed" xml:space="preserve"><value>Installiert</value></data>
+  <data name="Pressure_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Pressure_Elevated" xml:space="preserve"><value>Erhöht</value></data>
+  <data name="Pressure_Critical" xml:space="preserve"><value>Kritisch</value></data>
+  <data name="Gpu_Title" xml:space="preserve"><value>Grafikkarte</value></data>
+  <data name="Gpu_None" xml:space="preserve"><value>Keine Grafikkarte gefunden.</value></data>
+  <data name="Gpu_NoCard" xml:space="preserve"><value>Keine Grafikkarte</value></data>
+  <data name="Gpu_Temperature" xml:space="preserve"><value>Temperatur</value></data>
+  <data name="Gpu_Fan" xml:space="preserve"><value>Lüfter</value></data>
+  <data name="Gpu_Power" xml:space="preserve"><value>Leistung</value></data>
+  <data name="Gpu_Engines" xml:space="preserve"><value>Engines</value></data>
+  <data name="Gpu_Memory" xml:space="preserve"><value>Grafikspeicher</value></data>
+  <data name="Gpu_Dedicated" xml:space="preserve"><value>Dediziert</value></data>
+  <data name="Gpu_Shared" xml:space="preserve"><value>Gemeinsam genutzt</value></data>
+  <data name="Gpu_Clocks" xml:space="preserve"><value>Takt</value></data>
+  <data name="Gpu_CoreClock" xml:space="preserve"><value>Grafikkern</value></data>
+  <data name="Gpu_MemoryClock" xml:space="preserve"><value>Speicher</value></data>
+  <data name="Gpu_Engine3D" xml:space="preserve"><value>3D</value></data>
+  <data name="Gpu_EngineCopy" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="Gpu_EngineDecode" xml:space="preserve"><value>Video-Decoding</value></data>
+  <data name="Gpu_EngineEncode" xml:space="preserve"><value>Video-Encoding</value></data>
+  <data name="Gpu_FanRpm" xml:space="preserve"><value>{0:N0} U/min</value></data>
+  <data name="Gpu_FanStopped" xml:space="preserve"><value>steht / –</value></data>
+  <data name="Storage_Title" xml:space="preserve"><value>Speicher</value></data>
+  <data name="Storage_DriveUsed" xml:space="preserve"><value>{0} belegt</value></data>
+  <data name="Storage_Read" xml:space="preserve"><value>Lesen</value></data>
+  <data name="Storage_Write" xml:space="preserve"><value>Schreiben</value></data>
+  <data name="Storage_ActiveMax" xml:space="preserve"><value>Aktive Zeit (max.)</value></data>
+  <data name="Storage_Drives" xml:space="preserve"><value>Laufwerke</value></data>
+  <data name="Storage_TotalRead" xml:space="preserve"><value>Gelesen gesamt</value></data>
+  <data name="Storage_TotalWritten" xml:space="preserve"><value>Geschrieben gesamt</value></data>
+  <data name="Storage_TopProcesses" xml:space="preserve"><value>Top-Prozesse (Lesen + Schreiben)</value></data>
+  <data name="Storage_FreeOf" xml:space="preserve"><value>{0} frei von {1}</value></data>
+  <data name="Storage_Active" xml:space="preserve"><value>{0} aktiv</value></data>
+  <data name="Health_Good" xml:space="preserve"><value>Gut</value></data>
+  <data name="Health_Warning" xml:space="preserve"><value>Warnung</value></data>
+  <data name="Health_Unhealthy" xml:space="preserve"><value>Fehlerhaft</value></data>
+  <data name="Health_Unknown" xml:space="preserve"><value>Unbekannt</value></data>
+  <data name="Bus_Virtual" xml:space="preserve"><value>Virtuell</value></data>
+  <data name="Menu_Appearance" xml:space="preserve"><value>DARSTELLUNG</value></data>
+  <data name="Mode_System" xml:space="preserve"><value>System</value></data>
+  <data name="Mode_SystemTip" xml:space="preserve"><value>Folgt dem hellen oder dunklen Modus von Windows</value></data>
+  <data name="Mode_Dark" xml:space="preserve"><value>Dunkel</value></data>
+  <data name="Mode_Light" xml:space="preserve"><value>Hell</value></data>
+  <data name="Menu_Colors" xml:space="preserve"><value>FARBEN</value></data>
+  <data name="Menu_Taskbar" xml:space="preserve"><value>IN DER TASKLEISTE</value></data>
+  <data name="Menu_TrayIcon" xml:space="preserve"><value>TRAY-SYMBOL</value></data>
+  <data name="Tray_Numbers" xml:space="preserve"><value>Zahlen</value></data>
+  <data name="Menu_Network" xml:space="preserve"><value>NETZWERK</value></data>
+  <data name="Menu_Latency" xml:space="preserve"><value>Latenz messen</value></data>
+  <data name="Menu_LatencyHint" xml:space="preserve"><value>Ping an 1.1.1.1 alle 2 Sekunden</value></data>
+  <data name="Menu_PublicIp" xml:space="preserve"><value>Öffentliche IP anzeigen</value></data>
+  <data name="Menu_PublicIpHint" xml:space="preserve"><value>fragt dafür api.ipify.org ab</value></data>
+  <data name="Menu_Quit" xml:space="preserve"><value>WinStats beenden</value></data>
+  <data name="Palette_Standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="Palette_Ocean" xml:space="preserve"><value>Ozean</value></data>
+  <data name="Palette_Sunset" xml:space="preserve"><value>Sonnenuntergang</value></data>
+  <data name="Palette_Forest" xml:space="preserve"><value>Wald</value></data>
+  <data name="Palette_Lavender" xml:space="preserve"><value>Lavendel</value></data>
+  <data name="Palette_Mono" xml:space="preserve"><value>Graustufen</value></data>
+  <data name="Palette_Accent" xml:space="preserve"><value>Windows-Akzentfarbe</value></data>
+</root>

@@ -13,6 +13,9 @@ public readonly record struct ProcessEntry(
 /// </summary>
 public static class SystemProcesses
 {
+    /// <summary>Name given to process 0, the idle time of all processors; it is left out of the process lists.</summary>
+    public const string IdleProcessName = "Idle";
+
     private const int SystemProcessInformation = 5;
     private const uint StatusInfoLengthMismatch = 0xC0000004;
     private static int _bufferSize = 1 << 20;
@@ -50,7 +53,7 @@ public static class SystemProcesses
             int pid = (int)info.UniqueProcessId;
             string name = pid switch
             {
-                0 => "Leerlauf",
+                0 => IdleProcessName,
                 _ when info.ImageName.Buffer == IntPtr.Zero => "System",
                 _ => Marshal.PtrToStringUni(info.ImageName.Buffer, info.ImageName.Length / 2),
             };

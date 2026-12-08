@@ -1,16 +1,8 @@
-using System.Globalization;
-
 namespace WinStats.Tests;
 
-public class ByteFormatTests : IDisposable
+public class ByteFormatTests
 {
-    private readonly CultureInfo _previous = CultureInfo.CurrentCulture;
-
-    // The panels format with the user's culture; tests pin German so CI runners in any locale agree.
-    public ByteFormatTests() => CultureInfo.CurrentCulture = new CultureInfo("de-AT");
-
-    public void Dispose() => CultureInfo.CurrentCulture = _previous;
-
+    // English units with a German number format: the two are independent (UI language vs. regional format).
     [Theory]
     [InlineData(0, "0", "B")]
     [InlineData(512, "512", "B")]
@@ -23,18 +15,37 @@ public class ByteFormatTests : IDisposable
     [InlineData(2L * 1024 * 1024 * 1024 * 1024, "2,0", "TB")]
     public void Split_picks_the_largest_fitting_unit(long bytes, string value, string unit)
     {
+        using var _ = CultureScope.Of("en", "de-AT");
         Assert.Equal((value, unit), ByteFormat.Split(bytes));
+    }
+
+    [Fact]
+    public void Split_uses_the_regional_decimal_separator()
+    {
+        using var _ = CultureScope.Of("en", "en-US");
+        Assert.Equal(("1.5", "KB"), ByteFormat.Split(1536));
+    }
+
+    [Fact]
+    public void Split_uses_french_units_in_french()
+    {
+        using var _ = CultureScope.Of("fr");
+        Assert.Equal(("1,5", "Ko"), ByteFormat.Split(1536));
+        Assert.Equal("o", ByteFormat.Split(10).Unit);
+        Assert.Equal("Go", ByteFormat.Split(3L * 1024 * 1024 * 1024).Unit);
     }
 
     [Fact]
     public void Split_shows_three_digit_values_without_decimals()
     {
+        using var _ = CultureScope.Of("en");
         Assert.Equal(("123", "MB"), ByteFormat.Split(123.4 * 1024 * 1024));
     }
 
     [Fact]
     public void Split_stays_in_terabytes_for_huge_values()
     {
+        using var _ = CultureScope.Of("en");
         Assert.Equal("TB", ByteFormat.Split(5000.0 * 1024 * 1024 * 1024 * 1024).Unit);
     }
 
@@ -43,14 +54,16 @@ public class ByteFormatTests : IDisposable
     [InlineData(double.NaN)]
     public void Split_treats_invalid_values_as_zero(double bytes)
     {
+        using var _ = CultureScope.Of("en");
         Assert.Equal(("0", "B"), ByteFormat.Split(bytes));
     }
 
     [Fact]
     public void Size_and_rate_join_value_and_unit()
     {
-        Assert.Equal("1,5 KB", ByteFormat.Size(1536));
-        Assert.Equal("2,0 MB/s", ByteFormat.Rate(2 * 1024 * 1024));
+        using var _ = CultureScope.Of("en", "en-US");
+        Assert.Equal("1.5 KB", ByteFormat.Size(1536));
+        Assert.Equal("2.0 MB/s", ByteFormat.Rate(2 * 1024 * 1024));
     }
 
     [Theory]
@@ -63,7 +76,8 @@ public class ByteFormatTests : IDisposable
     [InlineData(2.0 * 1024 * 1024 * 1024, "2.0G")]
     public void Compact_fits_into_four_characters_with_a_dot(double rate, string expected)
     {
-        // The tray icon always uses a dot, whatever the culture.
+        // The tray icon always uses a dot and K/M/G, whatever the language.
+        using var _ = CultureScope.Of("fr");
         string text = ByteFormat.Compact(rate);
         Assert.Equal(expected, text);
         Assert.True(text.Length <= 4);

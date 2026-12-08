@@ -13,12 +13,24 @@ public partial class App : Application
 
         // "--snapshot <dir>" renders the panel and tray icons to PNG files and exits (used for checking the UI).
         // "--theme Dark|Light|System" and "--palette <id>" override the saved theme for this run.
-        string? snapshotDir = null, theme = null, palette = null;
+        // "--lang en|de|fr|es" overrides the Windows display language for this run.
+        string? snapshotDir = null, theme = null, palette = null, language = null;
         for (int i = 0; i < e.Args.Length - 1; i++)
         {
             if (e.Args[i] == "--snapshot") snapshotDir = e.Args[i + 1];
             if (e.Args[i] == "--theme") theme = e.Args[i + 1];
             if (e.Args[i] == "--palette") palette = e.Args[i + 1];
+            if (e.Args[i] == "--lang") language = e.Args[i + 1];
+        }
+
+        if (language is not null)
+        {
+            // Texts and number formats both follow the chosen language, on every thread.
+            var culture = System.Globalization.CultureInfo.GetCultureInfo(language);
+            System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = culture;
+            System.Globalization.CultureInfo.DefaultThreadCurrentCulture = culture;
+            System.Globalization.CultureInfo.CurrentUICulture = culture;
+            System.Globalization.CultureInfo.CurrentCulture = culture;
         }
 
         if (snapshotDir is null)

@@ -6,10 +6,10 @@
 
     <Border Style="{StaticResource PanelRoot}">
         <StackPanel>
-            <TextBlock Text="Grafikkarte" Style="{StaticResource PanelTitle}" />
+            <TextBlock Text="{views:Tr Gpu_Title}" Style="{StaticResource PanelTitle}" />
             <Border Style="{StaticResource SectionLine}" />
 
-            <TextBlock Text="Keine Grafikkarte gefunden." Foreground="{DynamicResource Muted}" HorizontalAlignment="Center"
+            <TextBlock Text="{views:Tr Gpu_None}" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center"
                        Margin="0,14,0,4" Visibility="{Binding MissingVisibility}" />
 
             <StackPanel Visibility="{Binding ContentVisibility}">
@@ -25,22 +25,22 @@
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
-                            <TextBlock Text="Temperatur" Style="{StaticResource RowLabel}" />
+                            <TextBlock Text="{views:Tr Gpu_Temperature}" Style="{StaticResource RowLabel}" />
                             <TextBlock Text="{Binding Temperature}" Style="{StaticResource RowValue}" />
-                            <TextBlock Grid.Row="1" Text="Lüfter" Style="{StaticResource RowLabel}" />
+                            <TextBlock Grid.Row="1" Text="{views:Tr Gpu_Fan}" Style="{StaticResource RowLabel}" />
                             <TextBlock Grid.Row="1" Text="{Binding Fan}" Style="{StaticResource RowValue}" />
-                            <TextBlock Grid.Row="2" Text="Leistung" Style="{StaticResource RowLabel}" />
+                            <TextBlock Grid.Row="2" Text="{views:Tr Gpu_Power}" Style="{StaticResource RowLabel}" />
                             <TextBlock Grid.Row="2" Text="{Binding Power}" Style="{StaticResource RowValue}" />
                         </Grid>
                     </StackPanel>
                 </Grid>
 
                 <Border Style="{StaticResource SectionLine}" />
-                <TextBlock Text="Verlauf" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="{views:Tr Common_History}" Style="{StaticResource SectionTitle}" />
                 <views:UsageChart x:Name="Chart" Height="64" />
 
                 <Border Style="{StaticResource SectionLine}" />
-                <TextBlock Text="Engines" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="{views:Tr Gpu_Engines}" Style="{StaticResource SectionTitle}" />
                 <ItemsControl ItemsSource="{Binding Engines}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -59,30 +59,30 @@
                 </ItemsControl>
 
                 <Border Style="{StaticResource SectionLine}" />
-                <TextBlock Text="Grafikspeicher" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="{views:Tr Gpu_Memory}" Style="{StaticResource SectionTitle}" />
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
-                    <TextBlock Text="Dediziert" Style="{StaticResource RowLabel}" />
+                    <TextBlock Text="{views:Tr Gpu_Dedicated}" Style="{StaticResource RowLabel}" />
                     <TextBlock Text="{Binding Dedicated}" Style="{StaticResource RowValue}" />
                     <views:Meter Grid.Row="1" Grid.ColumnSpan="2" Value="{Binding DedicatedFraction}" Fill="{DynamicResource Memory}" Height="6" Margin="0,3,0,5" />
-                    <TextBlock Grid.Row="2" Text="Gemeinsam genutzt" Style="{StaticResource RowLabel}" />
+                    <TextBlock Grid.Row="2" Text="{views:Tr Gpu_Shared}" Style="{StaticResource RowLabel}" />
                     <TextBlock Grid.Row="2" Text="{Binding Shared}" Style="{StaticResource RowValue}" />
                 </Grid>
 
                 <Border Style="{StaticResource SectionLine}" />
-                <TextBlock Text="Takt" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="{views:Tr Gpu_Clocks}" Style="{StaticResource SectionTitle}" />
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <Grid.RowDefinitions><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
-                    <TextBlock Text="Grafikkern" Style="{StaticResource RowLabel}" />
+                    <TextBlock Text="{views:Tr Gpu_CoreClock}" Style="{StaticResource RowLabel}" />
                     <TextBlock Text="{Binding CoreClock}" Style="{StaticResource RowValue}" />
-                    <TextBlock Grid.Row="1" Text="Speicher" Style="{StaticResource RowLabel}" />
+                    <TextBlock Grid.Row="1" Text="{views:Tr Gpu_MemoryClock}" Style="{StaticResource RowLabel}" />
                     <TextBlock Grid.Row="1" Text="{Binding MemoryClock}" Style="{StaticResource RowValue}" />
                 </Grid>
 
                 <Border Style="{StaticResource SectionLine}" />
-                <TextBlock Text="Top-Prozesse" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="{views:Tr Common_TopProcesses}" Style="{StaticResource SectionTitle}" />
                 <ItemsControl ItemsSource="{Binding TopProcesses}" ItemTemplate="{StaticResource ProcessValueRow}" />
             </StackPanel>
         </StackPanel>

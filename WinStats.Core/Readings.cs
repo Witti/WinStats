@@ -2,7 +2,7 @@ namespace WinStats.Core;
 
 public enum MemoryPressure { Normal, Elevated, Critical }
 
-/// <summary>Small interpretations and texts shared by the panels.</summary>
+/// <summary>Small interpretations and texts shared by the panels, in the UI language.</summary>
 public static class Readings
 {
     /// <summary>
@@ -18,16 +18,16 @@ public static class Readings
 
     public static string MemoryPressureText(MemoryPressure pressure) => pressure switch
     {
-        MemoryPressure.Critical => "Kritisch",
-        MemoryPressure.Elevated => "Erhöht",
-        _ => "Normal",
+        MemoryPressure.Critical => Loc.T("Pressure_Critical"),
+        MemoryPressure.Elevated => Loc.T("Pressure_Elevated"),
+        _ => Loc.T("Pressure_Normal"),
     };
 
-    /// <summary>"4 T 10 Std", "3 Std 5 Min" or "12 Min".</summary>
+    /// <summary>The two largest units, e.g. "4 d 10 h", "3 h 5 min" or "12 min" in English.</summary>
     public static string Uptime(TimeSpan span) =>
-        span.TotalDays >= 1 ? $"{(int)span.TotalDays} T {span.Hours} Std" :
-        span.TotalHours >= 1 ? $"{span.Hours} Std {span.Minutes} Min" :
-        $"{span.Minutes} Min";
+        span.TotalDays >= 1 ? Loc.F("Uptime_Days", (int)span.TotalDays, span.Hours) :
+        span.TotalHours >= 1 ? Loc.F("Uptime_Hours", span.Hours, span.Minutes) :
+        Loc.F("Uptime_Minutes", span.Minutes);
 
     /// <summary>Load level for the taskbar colours: 0 normal, 1 warning (from 75 %), 2 critical (from 90 %).</summary>
     public static int LoadLevel(double load) => load >= 0.9 ? 2 : load >= 0.75 ? 1 : 0;

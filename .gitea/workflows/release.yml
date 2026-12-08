@@ -55,7 +55,7 @@ jobs:
           name: WinStats ${{ env.VERSION }}
           target_commitish: ${{ github.sha }}
           body: |
-            Automatischer Build von ${{ github.sha }}.
+            Automatic build of ${{ github.sha }}.
 
             ${{ github.event.head_commit.message }}
           files: WinStats-${{ env.VERSION }}-win-x64.zip

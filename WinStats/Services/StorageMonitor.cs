@@ -145,11 +145,11 @@ public sealed class StorageMonitor
                     string media = Convert.ToInt32(disk["MediaType"] ?? 0) switch { 3 => "HDD", 4 => "SSD", 5 => "SCM", _ => "" };
                     string bus = Convert.ToInt32(disk["BusType"] ?? 0) switch
                     {
-                        17 => "NVMe", 11 => "SATA", 7 => "USB", 8 => "RAID", 10 => "SAS", 15 => "Virtuell", _ => "",
+                        17 => "NVMe", 11 => "SATA", 7 => "USB", 8 => "RAID", 10 => "SAS", 15 => Loc.T("Bus_Virtual"), _ => "",
                     };
                     string health = Convert.ToInt32(disk["HealthStatus"] ?? 5) switch
                     {
-                        0 => "Gut", 1 => "Warnung", 2 => "Fehlerhaft", _ => "Unbekannt",
+                        0 => Loc.T("Health_Good"), 1 => Loc.T("Health_Warning"), 2 => Loc.T("Health_Unhealthy"), _ => Loc.T("Health_Unknown"),
                     };
                     result[id] = (name, $"{bus} {media}".Trim(), health);
                 }

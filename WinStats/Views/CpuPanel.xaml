@@ -6,7 +6,7 @@
 
     <Border Style="{StaticResource PanelRoot}">
         <StackPanel>
-            <TextBlock Text="CPU" Style="{StaticResource PanelTitle}" />
+            <TextBlock Text="{views:Tr Cpu_Title}" Style="{StaticResource PanelTitle}" />
             <Border Style="{StaticResource SectionLine}" />
 
             <!-- Gauge and key facts -->
@@ -21,32 +21,32 @@
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
-                        <TextBlock Text="Takt" Style="{StaticResource RowLabel}" />
+                        <TextBlock Text="{views:Tr Cpu_Clock}" Style="{StaticResource RowLabel}" />
                         <TextBlock Text="{Binding Frequency}" Style="{StaticResource RowValue}" />
-                        <TextBlock Grid.Row="1" Text="Kerne" Style="{StaticResource RowLabel}" />
+                        <TextBlock Grid.Row="1" Text="{views:Tr Cpu_Cores}" Style="{StaticResource RowLabel}" />
                         <TextBlock Grid.Row="1" Text="{Binding Cores}" Style="{StaticResource RowValue}" />
-                        <TextBlock Grid.Row="2" Text="Laufzeit" Style="{StaticResource RowLabel}" />
+                        <TextBlock Grid.Row="2" Text="{views:Tr Cpu_Uptime}" Style="{StaticResource RowLabel}" />
                         <TextBlock Grid.Row="2" Text="{Binding Uptime}" Style="{StaticResource RowValue}" />
                     </Grid>
                 </StackPanel>
             </Grid>
 
             <Border Style="{StaticResource SectionLine}" />
-            <TextBlock Text="Verlauf" Style="{StaticResource SectionTitle}" />
+            <TextBlock Text="{views:Tr Common_History}" Style="{StaticResource SectionTitle}" />
             <views:UsageChart x:Name="Chart" Height="64" />
 
             <Border Style="{StaticResource SectionLine}" />
-            <TextBlock Text="Auslastung pro Thread" Style="{StaticResource SectionTitle}" />
+            <TextBlock Text="{views:Tr Cpu_PerThread}" Style="{StaticResource SectionTitle}" />
             <views:CoreBars x:Name="Cores" Height="44" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,7,0,0" Visibility="{Binding HybridVisibility}">
                 <Rectangle Style="{StaticResource Swatch}" Fill="{DynamicResource Performance}" />
-                <TextBlock Text="Performance-Kerne" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,0,14,0" />
+                <TextBlock Text="{views:Tr Cpu_PerformanceCores}" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,0,14,0" />
                 <Rectangle Style="{StaticResource Swatch}" Fill="{DynamicResource Efficiency}" />
-                <TextBlock Text="Effizienz-Kerne" Foreground="{DynamicResource Muted}" FontSize="11" />
+                <TextBlock Text="{views:Tr Cpu_EfficiencyCores}" Foreground="{DynamicResource Muted}" FontSize="11" />
             </StackPanel>
 
             <Border Style="{StaticResource SectionLine}" />
-            <TextBlock Text="Details" Style="{StaticResource SectionTitle}" />
+            <TextBlock Text="{views:Tr Common_Details}" Style="{StaticResource SectionTitle}" />
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
@@ -54,27 +54,27 @@
                 </Grid.RowDefinitions>
                 <StackPanel Orientation="Horizontal">
                     <Rectangle Style="{StaticResource Swatch}" Fill="{DynamicResource System}" />
-                    <TextBlock Text="System" Style="{StaticResource RowLabel}" />
+                    <TextBlock Text="{views:Tr Cpu_System}" Style="{StaticResource RowLabel}" />
                 </StackPanel>
                 <TextBlock Text="{Binding System}" Style="{StaticResource RowValue}" />
                 <StackPanel Grid.Row="1" Orientation="Horizontal">
                     <Rectangle Style="{StaticResource Swatch}" Fill="{DynamicResource User}" />
-                    <TextBlock Text="Benutzer" Style="{StaticResource RowLabel}" />
+                    <TextBlock Text="{views:Tr Cpu_User}" Style="{StaticResource RowLabel}" />
                 </StackPanel>
                 <TextBlock Grid.Row="1" Text="{Binding User}" Style="{StaticResource RowValue}" />
                 <StackPanel Grid.Row="2" Orientation="Horizontal">
                     <Rectangle Style="{StaticResource Swatch}" Fill="{DynamicResource Free}" />
-                    <TextBlock Text="Leerlauf" Style="{StaticResource RowLabel}" />
+                    <TextBlock Text="{views:Tr Cpu_Idle}" Style="{StaticResource RowLabel}" />
                 </StackPanel>
                 <TextBlock Grid.Row="2" Text="{Binding Idle}" Style="{StaticResource RowValue}" />
                 <StackPanel Grid.Row="3" Orientation="Horizontal" Visibility="{Binding HybridVisibility}">
                     <Rectangle Style="{StaticResource Swatch}" Fill="{DynamicResource Performance}" />
-                    <TextBlock Text="Performance-Kerne" Style="{StaticResource RowLabel}" />
+                    <TextBlock Text="{views:Tr Cpu_PerformanceCores}" Style="{StaticResource RowLabel}" />
                 </StackPanel>
                 <TextBlock Grid.Row="3" Text="{Binding PerformanceCores}" Style="{StaticResource RowValue}" Visibility="{Binding HybridVisibility}" />
                 <StackPanel Grid.Row="4" Orientation="Horizontal" Visibility="{Binding HybridVisibility}">
                     <Rectangle Style="{StaticResource Swatch}" Fill="{DynamicResource Efficiency}" />
-                    <TextBlock Text="Effizienz-Kerne" Style="{StaticResource RowLabel}" />
+                    <TextBlock Text="{views:Tr Cpu_EfficiencyCores}" Style="{StaticResource RowLabel}" />
                 </StackPanel>
                 <TextBlock Grid.Row="4" Text="{Binding EfficiencyCores}" Style="{StaticResource RowValue}" Visibility="{Binding HybridVisibility}" />
             </Grid>
@@ -84,20 +84,20 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel HorizontalAlignment="Center">
                     <TextBlock Text="{Binding Processes}" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                    <TextBlock Text="Prozesse" FontSize="10" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{views:Tr Cpu_Processes}" FontSize="10" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" HorizontalAlignment="Center">
                     <TextBlock Text="{Binding Threads}" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                    <TextBlock Text="Threads" FontSize="10" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{views:Tr Cpu_Threads}" FontSize="10" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" HorizontalAlignment="Center">
                     <TextBlock Text="{Binding Handles}" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                    <TextBlock Text="Handles" FontSize="10" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{views:Tr Cpu_Handles}" FontSize="10" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" />
                 </StackPanel>
             </Grid>
 
             <Border Style="{StaticResource SectionLine}" />
-            <TextBlock Text="Top-Prozesse" Style="{StaticResource SectionTitle}" />
+            <TextBlock Text="{views:Tr Common_TopProcesses}" Style="{StaticResource SectionTitle}" />
             <ItemsControl ItemsSource="{Binding TopProcesses}" ItemTemplate="{StaticResource ProcessValueRow}" />
         </StackPanel>
     </Border>

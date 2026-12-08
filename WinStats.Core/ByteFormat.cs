@@ -2,20 +2,24 @@ namespace WinStats.Core;
 
 public static class ByteFormat
 {
-    private static readonly string[] Units = ["B", "KB", "MB", "GB", "TB"];
+    // Translated, because French writes octets: "o", "Ko", "Mo", ...
+    private static readonly string[] UnitKeys = ["Unit_B", "Unit_KB", "Unit_MB", "Unit_GB", "Unit_TB"];
 
-    /// <summary>Splits a byte count into a display number and its unit, e.g. ("1,4", "MB").</summary>
+    /// <summary>
+    /// Splits a byte count into a display number (regional number format) and its unit
+    /// in the UI language, e.g. ("1.4", "MB") or ("1,4", "Mo").
+    /// </summary>
     public static (string Value, string Unit) Split(double bytes)
     {
         if (bytes < 0 || double.IsNaN(bytes)) bytes = 0;
         int i = 0;
-        while (bytes >= 1024 && i < Units.Length - 1)
+        while (bytes >= 1024 && i < UnitKeys.Length - 1)
         {
             bytes /= 1024;
             i++;
         }
         string value = i == 0 || bytes >= 100 ? bytes.ToString("0") : bytes.ToString("0.0");
-        return (value, Units[i]);
+        return (value, Loc.T(UnitKeys[i]));
     }
 
     public static string Size(double bytes)

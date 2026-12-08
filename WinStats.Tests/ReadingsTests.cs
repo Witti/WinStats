@@ -23,22 +23,36 @@ public class ReadingsTests
     }
 
     [Theory]
-    [InlineData(MemoryPressure.Normal, "Normal")]
-    [InlineData(MemoryPressure.Elevated, "Erhöht")]
-    [InlineData(MemoryPressure.Critical, "Kritisch")]
-    public void Memory_pressure_has_a_german_label(MemoryPressure pressure, string text)
+    [InlineData("en", MemoryPressure.Normal, "Normal")]
+    [InlineData("en", MemoryPressure.Elevated, "Elevated")]
+    [InlineData("en", MemoryPressure.Critical, "Critical")]
+    [InlineData("de", MemoryPressure.Critical, "Kritisch")]
+    [InlineData("fr", MemoryPressure.Elevated, "Élevée")]
+    [InlineData("es", MemoryPressure.Critical, "Crítica")]
+    public void Memory_pressure_label_follows_the_ui_language(string language, MemoryPressure pressure, string text)
     {
+        using var _ = CultureScope.Of(language);
         Assert.Equal(text, Readings.MemoryPressureText(pressure));
     }
 
     [Theory]
-    [InlineData(0, 0, 12, "12 Min")]
-    [InlineData(0, 3, 5, "3 Std 5 Min")]
-    [InlineData(4, 10, 59, "4 T 10 Std")]
-    [InlineData(1, 0, 0, "1 T 0 Std")]
+    [InlineData(0, 0, 12, "12 min")]
+    [InlineData(0, 3, 5, "3 h 5 min")]
+    [InlineData(4, 10, 59, "4 d 10 h")]
+    [InlineData(1, 0, 0, "1 d 0 h")]
     public void Uptime_shows_the_two_largest_units(int days, int hours, int minutes, string expected)
     {
+        using var _ = CultureScope.Of("en");
         Assert.Equal(expected, Readings.Uptime(new TimeSpan(days, hours, minutes, 0)));
+    }
+
+    [Theory]
+    [InlineData("de", "4 T 10 Std")]
+    [InlineData("fr", "4 j 10 h")]
+    public void Uptime_is_translated(string language, string expected)
+    {
+        using var _ = CultureScope.Of(language);
+        Assert.Equal(expected, Readings.Uptime(new TimeSpan(4, 10, 0, 0)));
     }
 
     [Theory]

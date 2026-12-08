@@ -21,10 +21,10 @@ public sealed class GpuMonitor
 {
     private const int MaxRows = 8;
 
-    // The engine types Task Manager shows by default, with their German names.
-    private static readonly (string Type, string Name)[] ShownEngines =
+    // The engine types Task Manager shows by default, with the keys of their translated names.
+    private static readonly (string Type, string NameKey)[] ShownEngines =
     [
-        ("3D", "3D"), ("Copy", "Kopieren"), ("VideoDecode", "Video-Decoding"), ("VideoEncode", "Video-Encoding"),
+        ("3D", "Gpu_Engine3D"), ("Copy", "Gpu_EngineCopy"), ("VideoDecode", "Gpu_EngineDecode"), ("VideoEncode", "Gpu_EngineEncode"),
     ];
 
     private readonly PerformanceCounterCategory? _engines;
@@ -79,7 +79,7 @@ public sealed class GpuMonitor
         }
 
         GpuLoadResult load = GpuLoad.Aggregate(samples);
-        var engines = ShownEngines.Select(e => new GpuEngineLoad(e.Name, load.ByType.GetValueOrDefault(e.Type))).ToList();
+        var engines = ShownEngines.Select(e => new GpuEngineLoad(Loc.T(e.NameKey), load.ByType.GetValueOrDefault(e.Type))).ToList();
         double overall = load.Overall;
 
         long dedicated = 0, shared = 0;

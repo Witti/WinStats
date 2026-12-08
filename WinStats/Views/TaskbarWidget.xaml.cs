@@ -116,7 +116,7 @@ public partial class TaskbarWidget : Window
     {
         row.Visibility = load is null ? Visibility.Collapsed : Visibility.Visible;
         if (load is not { } l) return;
-        value.Text = $"{l * 100:0} %";
+        value.Text = Fmt.Percent(l);
         value.Foreground = LoadBrush(l, normal);
     }
 
