@@ -14,6 +14,8 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <!-- Release pipelines pass the real version; local builds are "dev" and never check for updates. -->
     <Version>0.0.0-dev</Version>
+    <!-- Keeps the product version in the file properties equal to the release version (no "+commit" suffix). -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <!-- Where every build looks for updates: the public releases on GitHub. -->
     <UpdateFeed>https://api.github.com/repos/Witti/WinStats/releases/latest</UpdateFeed>
     <Description>System monitor for the Windows taskbar</Description>

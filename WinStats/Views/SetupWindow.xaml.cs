@@ -14,9 +14,14 @@ public partial class SetupWindow : Window
 
     /// <param name="primaryAction">Gets the state of the option; returns null on success or an error text.</param>
     private SetupWindow(string title, string message, string option, bool optionChecked, string primary, string secondary,
-        Func<bool, string?> primaryAction)
+        Func<bool, string?> primaryAction, string? note = null)
     {
         InitializeComponent();
+        if (note is not null)
+        {
+            NoteText.Text = note;
+            NoteText.Visibility = Visibility.Visible;
+        }
         _primaryAction = primaryAction;
         TitleText.Text = title;
         MessageText.Text = message;
@@ -32,7 +37,7 @@ public partial class SetupWindow : Window
 
     public static SetupWindow ForInstall(Func<bool, string?> install) => new(
         Loc.T("Setup_InstallTitle"), Loc.T("Setup_InstallText"), Loc.T("Menu_Autostart"), true,
-        Loc.T("Setup_Install"), Loc.T("Setup_RunOnce"), install);
+        Loc.T("Setup_Install"), Loc.T("Setup_RunOnce"), install, Loc.T("Setup_NetworkNote"));
 
     public static SetupWindow ForUninstall(Func<bool, string?> uninstall) => new(
         Loc.T("Setup_UninstallTitle"), Loc.T("Setup_UninstallText"), Loc.T("Setup_RemoveSettings"), false,

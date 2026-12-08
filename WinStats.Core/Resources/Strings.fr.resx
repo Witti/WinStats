@@ -174,4 +174,5 @@
   <data name="Menu_Claude" xml:space="preserve"><value>CLAUDE</value></data>
   <data name="Menu_ClaudeSwitch" xml:space="preserve"><value>Afficher les limites Claude</value></data>
   <data name="Menu_ClaudeHint" xml:space="preserve"><value>définit WinStats comme ligne d&apos;état de Claude Code</value></data>
+  <data name="Setup_NetworkNote" xml:space="preserve"><value>WinStats recherche des mises à jour sur GitHub une fois par jour et mesure la latence par un ping vers 1.1.1.1. Les deux peuvent être désactivés dans le menu. Rien d&apos;autre n&apos;est envoyé tant que vous ne l&apos;activez pas.</value></data>
 </root>

@@ -25,6 +25,9 @@
             </StackPanel>
             <TextBlock x:Name="MessageText" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,14,0,0" LineHeight="19" />
             <CheckBox x:Name="Option" Style="{StaticResource Switch}" Margin="0,16,0,0" />
+            <!-- What the app sends over the network by itself, so nobody is surprised after installing. -->
+            <TextBlock x:Name="NoteText" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource Muted}" Margin="0,14,0,0"
+                       LineHeight="16" Visibility="Collapsed" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{DynamicResource Upload}" Margin="0,12,0,0" Visibility="Collapsed" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
                 <Button x:Name="SecondaryButton" Style="{StaticResource PlainButton}" Click="OnSecondary" IsCancel="True" />

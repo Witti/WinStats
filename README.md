@@ -113,6 +113,20 @@ There are two workflows each for GitHub (`.github/workflows`) and Gitea (`.gitea
 On GitHub both run on `windows-latest`. For Gitea they are set up for a Linux runner (`ubuntu-latest`), which builds
 the Windows app with `EnableWindowsTargeting`. With a Windows runner, change `runs-on` to its label.
 
+## Privacy
+
+WinStats has no telemetry, accounts or analytics. By itself it makes these network connections, and each can be
+switched off in the menu:
+
+- **Update check** (on by default): once a day it requests the latest release of this project from
+  `api.github.com`. Nothing about you or your computer is sent beyond what any web request reveals (your IP address
+  and the WinStats version in the user agent). Installing an update downloads it from `github.com`.
+- **Latency** (on by default): a ping to `1.1.1.1` every two seconds, to show latency and jitter.
+- **Public IP** (off by default): when switched on, it asks `api.ipify.org` for your public IP address.
+
+The install dialog says this before anything is installed. Everything else WinStats shows is read locally and
+stays on your computer. The Claude limits module makes no network connection of its own.
+
 ## License
 
 [MIT](LICENSE) © 2026 Daniel Wittberger.
