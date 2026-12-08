@@ -1,0 +1,35 @@
+<Window x:Class="WinStats.Views.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WinStats"
+        Width="424"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        Topmost="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontSize="13"
+        Foreground="{DynamicResource Text}"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <!-- Asks before installing or uninstalling: a title, a short explanation, one option and two buttons. -->
+    <Border Style="{StaticResource PanelRoot}" Padding="22,20,22,18" MouseLeftButtonDown="OnDrag">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <Image x:Name="Logo" Width="32" Height="32" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                <TextBlock x:Name="TitleText" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock x:Name="MessageText" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,14,0,0" LineHeight="19" />
+            <CheckBox x:Name="Option" Style="{StaticResource Switch}" Margin="0,16,0,0" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{DynamicResource Upload}" Margin="0,12,0,0" Visibility="Collapsed" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button x:Name="SecondaryButton" Style="{StaticResource PlainButton}" Click="OnSecondary" IsCancel="True" />
+                <Button x:Name="PrimaryButton" Style="{StaticResource AccentButton}" Click="OnPrimary" IsDefault="True" Margin="10,0,0,0" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

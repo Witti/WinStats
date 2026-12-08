@@ -31,6 +31,7 @@ public sealed class AppController : IDisposable
     private readonly MemoryPanel _memoryPanel;
     private readonly StoragePanel _storagePanel;
     private readonly GpuPanel _gpuPanel;
+    private readonly UpdateService _updates = new();
     private readonly MenuPanel _menu;
     private readonly TrayIcon _tray;
     private readonly TaskbarWidget _widget;
@@ -57,7 +58,19 @@ public sealed class AppController : IDisposable
             _latency.Enabled = _settings.MeasureLatency;
             if (!_settings.ShowPublicIp) _publicIp.Clear();
             ApplyTheme();
+            // Switching update checks on looks right away instead of waiting for the daily check.
+            if (_settings.CheckForUpdates && UpdateService.IsSupported && _updates.Available is null) _ = _updates.CheckAsync();
+            if (!_settings.CheckForUpdates) _menu!.SetUpdate(null);
         };
+        _menu.InstallRequested += () =>
+        {
+            if (SetupFlow.OfferInstall(_settings, beforeLaunch: _releaseSingleInstance)) Application.Current.Shutdown();
+        };
+        _menu.UpdateRequested += release => _ = InstallUpdateAsync(release);
+        _updates.Changed += () => _dispatcher.BeginInvoke(() => _menu.SetUpdate(_settings.CheckForUpdates ? _updates.Available : null));
+
+        // Keeps the autostart entry pointing at this exe after a reinstall or move.
+        if (!AppInfo.IsDevBuild) Autostart.Refresh(_settings, AppInfo.ExePath);
 
         _tray = new TrayIcon(_settings);
         _tray.Clicked += () => _networkPanel.Toggle();
@@ -66,6 +79,41 @@ public sealed class AppController : IDisposable
         _widget = new TaskbarWidget();
         _widget.Clicked += (module, anchorX) => PanelFor(module).Toggle(anchorX);
         _widget.MenuRequested += () => _menu.Open(CursorX());
+    }
+
+    /// <summary>
+    /// Downloads and starts the new version's installer, then quits so it can replace this one.
+    /// Without an installer to download (or when not installed), the release page is opened instead.
+    /// </summary>
+    private async Task InstallUpdateAsync(ReleaseInfo release)
+    {
+        _menu.StayOpen = true;
+        var progress = new Progress<double>(p => _menu.SetUpdateStatus(Loc.F("Update_Downloading", Fmt.Percent(p)), busy: true));
+        _menu.SetUpdateStatus(Loc.F("Update_Downloading", ""), busy: true);
+
+        bool started = await _updates.DownloadAndStartAsync(release, progress);
+        _menu.StayOpen = false;
+        if (started)
+        {
+            _releaseSingleInstance();
+            Application.Current.Shutdown();
+            return;
+        }
+
+        if (release.PageUrl.Length > 0)
+        {
+            _menu.SetUpdateStatus(Loc.T("Update_Failed"), busy: false);
+            try
+            {
+                Process.Start(new ProcessStartInfo(release.PageUrl) { UseShellExecute = true });
+            }
+            catch (Win32Exception)
+            {
+                // no browser to open it with
+            }
+        }
+        await Task.Delay(TimeSpan.FromSeconds(4));
+        _menu.SetUpdate(release);
     }
 
     /// <summary>Mouse position on screen in device-independent units, to open the menu where the click was.</summary>
@@ -111,6 +159,7 @@ public sealed class AppController : IDisposable
         _traffic.Start();
         _ = Task.Run(() => _latency.RunAsync(_stop.Token));
         _ = Task.Run(SampleLoopAsync);
+        _ = Task.Run(() => _updates.RunAsync(() => _settings.CheckForUpdates, _stop.Token));
     }
 
     private async Task SampleLoopAsync()
@@ -250,7 +299,20 @@ public sealed class AppController : IDisposable
         _memoryPanel.SavePng(Path.Combine(directory, "panel-ram.png"));
         _storagePanel.SavePng(Path.Combine(directory, "panel-storage.png"));
         _gpuPanel.SavePng(Path.Combine(directory, "panel-gpu.png"));
+        _menu.SetUpdate(new ReleaseInfo("v9.9.9", "", null)); // sample, to see the update button
+        await Task.Delay(300);
         _menu.SavePng(Path.Combine(directory, "menu.png"));
+        foreach (var (dialog, name) in new[]
+                 {
+                     (SetupWindow.ForInstall(_ => null), "setup-install.png"),
+                     (SetupWindow.ForUninstall(_ => null), "setup-uninstall.png"),
+                 })
+        {
+            dialog.Show();
+            await Task.Delay(300);
+            dialog.SavePng(Path.Combine(directory, name));
+            dialog.Close();
+        }
 
         var (up, down) = _network.GetHistory();
         foreach (int size in new[] { 16, 24, 32 })

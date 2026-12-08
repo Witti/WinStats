@@ -23,6 +23,10 @@
             <TextBlock Text="WinStats" Style="{StaticResource PanelTitle}" />
             <Border Style="{StaticResource SectionLine}" />
 
+            <!-- Only visible when a newer release was found. -->
+            <Button x:Name="UpdateButton" Style="{StaticResource AccentButton}" Click="OnUpdateClick"
+                    Margin="0,12,0,0" Visibility="Collapsed" />
+
             <!-- Appearance -->
             <TextBlock Text="{views:Tr Menu_Appearance}" Style="{StaticResource Heading}" />
             <Border Style="{StaticResource SegmentBar}">
@@ -70,12 +74,32 @@
                 </StackPanel>
             </CheckBox>
 
+            <!-- General -->
+            <TextBlock Text="{views:Tr Menu_General}" Style="{StaticResource Heading}" />
+            <CheckBox x:Name="AutostartSwitch" Style="{StaticResource Switch}" Click="OnAutostartClicked"
+                      Content="{views:Tr Menu_Autostart}" />
+            <CheckBox x:Name="AutostartAdminSwitch" Style="{StaticResource Switch}" Click="OnAutostartClicked" Margin="0,6,0,3">
+                <StackPanel>
+                    <TextBlock Text="{views:Tr Menu_AutostartAdmin}" />
+                    <TextBlock Text="{views:Tr Menu_AutostartAdminHint}" Style="{StaticResource Hint}" TextWrapping="Wrap" />
+                </StackPanel>
+            </CheckBox>
+            <CheckBox x:Name="UpdatesSwitch" Style="{StaticResource Switch}" Click="OnSettingClicked" Margin="0,6,0,3">
+                <StackPanel>
+                    <TextBlock Text="{views:Tr Menu_Updates}" />
+                    <TextBlock x:Name="UpdatesHint" Style="{StaticResource Hint}" />
+                </StackPanel>
+            </CheckBox>
+
             <Border Style="{StaticResource SectionLine}" Margin="-14,12,-14,6" />
 
+            <Button x:Name="InstallButton" Style="{StaticResource MenuCommand}" Tag="&#xE896;" Click="OnInstallClick"
+                    Content="{views:Tr Menu_Install}" Margin="-6,0" />
             <Button x:Name="ElevateButton" Style="{StaticResource MenuCommand}" Tag="&#xE7EF;" Click="OnElevateClick"
                     Content="{views:Tr Common_RestartAsAdmin}" Margin="-6,0" />
             <Button Style="{StaticResource MenuCommand}" Tag="&#xE7E8;" Click="OnExitClick"
                     Content="{views:Tr Menu_Quit}" Margin="-6,0" />
+            <TextBlock x:Name="VersionText" Style="{StaticResource Hint}" HorizontalAlignment="Center" Margin="0,6,0,0" />
         </StackPanel>
     </Border>
 </views:PopupWindow>

@@ -2,6 +2,23 @@
 
 System monitor for the Windows taskbar, inspired by [Stats](https://github.com/exelban/stats) for macOS.
 
+## Install
+
+Download `WinStats-Setup-<version>-win-x64.exe` from the latest release and start it. It asks whether to install:
+WinStats then copies itself to `%LocalAppData%\Programs\WinStats`, adds a Start menu entry and appears under
+*Installed apps* in the Windows settings, from where it can be removed again. No administrator rights are needed.
+"Run without installing" starts it once from where it is; the ZIP in each release is the same exe for portable use.
+
+The exe is not code-signed, so Windows SmartScreen may warn on the first start ("More info" → "Run anyway").
+
+- **Start with Windows:** a switch in the menu. "Start as administrator" additionally shows network traffic per process
+  without a prompt at every sign-in; switching it on or off asks for administrator rights once.
+- **Updates:** once a day WinStats asks the server it was released on for the latest release (can be switched off in
+  the menu). A newer version shows up as a button in the menu; clicking it downloads that version's installer from
+  the same server over HTTPS and replaces the installed one.
+- **Scripted setup:** `WinStats.exe --install --silent` and `WinStats.exe --uninstall --silent`
+  (`--purge` also removes the settings).
+
 ## On the taskbar
 
 CPU, RAM, GPU, SSD (active time) and network upload/download sit left of the notification area in normal-sized text.
@@ -55,7 +72,8 @@ Settings are stored in `%APPDATA%\WinStats\settings.json`, errors in `%APPDATA%\
 
 - `WinStats` – the Windows app (WPF): data sources, panels, taskbar, tray
 - `WinStats.Core` – platform-independent logic: translations, formatting, parsing of performance counter names,
-  GPU load calculation, grouping of process lists, contrast of theme colours
+  GPU load calculation, grouping of process lists, contrast of theme colours, version comparison and reading
+  the release feed
 - `WinStats.Tests` – xUnit tests for `WinStats.Core` and the translations; they run on Windows and Linux
 
 ```powershell
@@ -69,7 +87,9 @@ There are two workflows each for GitHub (`.github/workflows`) and Gitea (`.gitea
 - **CI** checks every pull request: build and all tests. To block merging on a red check, add it ("Build and test")
   as a required status check in the branch protection of `main`.
 - **Release** runs on every push to `main` (i.e. after each merge): tests, then a self-contained `WinStats.exe`
-  (runs without an installed .NET) zipped into a new release `v1.0.<run number>`.
+  (runs without an installed .NET) published as a new release `v1.0.<run number>`, once as
+  `WinStats-Setup-<version>-win-x64.exe` and once zipped. The pipeline builds its own release address into the exe,
+  which is where that build looks for updates; the releases must be readable without signing in for that to work.
 
 On GitHub both run on `windows-latest`. For Gitea they are set up for a Linux runner (`ubuntu-latest`), which builds
 the Windows app with `EnableWindowsTargeting`. With a Windows runner, change `runs-on` to its label.

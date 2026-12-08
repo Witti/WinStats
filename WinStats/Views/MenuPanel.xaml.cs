@@ -20,6 +20,11 @@ public partial class MenuPanel : PopupWindow
         _settings = settings;
         InitializeComponent();
         ElevateButton.Visibility = isElevated ? Visibility.Collapsed : Visibility.Visible;
+        // A downloaded exe that was started without installing can still be installed from here.
+        InstallButton.Visibility = AppInfo.IsInstalled || AppInfo.IsDevBuild ? Visibility.Collapsed : Visibility.Visible;
+        UpdatesSwitch.Visibility = UpdateService.IsSupported ? Visibility.Visible : Visibility.Collapsed;
+        UpdatesHint.Text = Loc.F("Menu_UpdatesHint", UpdateService.FeedHost);
+        VersionText.Text = Loc.F("Menu_Version", AppInfo.Version);
         BuildSwatches();
         Load();
     }
@@ -28,6 +33,62 @@ public partial class MenuPanel : PopupWindow
     public event Action? SettingsChanged;
     public event Action? ElevationRequested;
     public event Action? ExitRequested;
+    public event Action? InstallRequested;
+
+    /// <summary>The user clicked the update button for this release.</summary>
+    public event Action<ReleaseInfo>? UpdateRequested;
+
+    private ReleaseInfo? _update;
+
+    /// <summary>Shows or hides the update button.</summary>
+    public void SetUpdate(ReleaseInfo? release)
+    {
+        _update = release;
+        UpdateButton.Visibility = release is null ? Visibility.Collapsed : Visibility.Visible;
+        UpdateButton.IsEnabled = true;
+        if (release is not null) UpdateButton.Content = Loc.F("Update_Available", AppVersion.Parse(release.Tag)?.ToString(3) ?? release.Tag);
+    }
+
+    /// <summary>Replaces the update button's text while downloading; the button is locked meanwhile.</summary>
+    public void SetUpdateStatus(string text, bool busy)
+    {
+        UpdateButton.Content = text;
+        UpdateButton.IsEnabled = !busy;
+    }
+
+    private void OnUpdateClick(object sender, RoutedEventArgs e)
+    {
+        if (_update is not null) UpdateRequested?.Invoke(_update);
+    }
+
+    private void OnInstallClick(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        InstallRequested?.Invoke();
+    }
+
+    /// <summary>
+    /// Autostart is applied right away, because the elevated variant can be declined at the administrator prompt;
+    /// the switches then fall back to what is really set.
+    /// </summary>
+    private void OnAutostartClicked(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        string mode = AutostartSwitch.IsChecked != true ? Autostart.Off
+            : AutostartAdminSwitch.IsChecked == true ? Autostart.Elevated : Autostart.Normal;
+
+        StayOpen = true; // the administrator prompt takes the focus away
+        try
+        {
+            Autostart.Apply(_settings, mode, AppInfo.ExePath);
+        }
+        finally
+        {
+            StayOpen = false;
+        }
+        Load();
+        Activate();
+    }
 
     /// <summary>Opens the menu (or closes it when open) with the current settings.</summary>
     public void Open(double? anchorX)
@@ -100,6 +161,11 @@ public partial class MenuPanel : PopupWindow
 
             LatencySwitch.IsChecked = _settings.MeasureLatency;
             PublicIpSwitch.IsChecked = _settings.ShowPublicIp;
+
+            AutostartSwitch.IsChecked = _settings.Autostart != Autostart.Off;
+            AutostartAdminSwitch.IsChecked = _settings.Autostart == Autostart.Elevated;
+            AutostartAdminSwitch.IsEnabled = _settings.Autostart != Autostart.Off;
+            UpdatesSwitch.IsChecked = _settings.CheckForUpdates;
         }
         finally
         {
@@ -125,6 +191,7 @@ public partial class MenuPanel : PopupWindow
         _settings.TrayStyle = TrayChart.IsChecked == true ? "Chart" : "Text";
         _settings.MeasureLatency = LatencySwitch.IsChecked == true;
         _settings.ShowPublicIp = PublicIpSwitch.IsChecked == true;
+        _settings.CheckForUpdates = UpdatesSwitch.IsChecked == true;
         Save();
     }
 

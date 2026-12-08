@@ -22,6 +22,15 @@ public sealed class Settings
     /// <summary>Id of a palette in Theme.Palettes, or "accent" for the Windows accent colour.</summary>
     public string Palette { get; set; } = "standard";
 
+    /// <summary>"Off", "Normal" (Run key) or "Elevated" (scheduled task with administrator rights); see Autostart.</summary>
+    public string Autostart { get; set; } = "Off";
+
+    /// <summary>Asks the release server once a day whether there is a newer version.</summary>
+    public bool CheckForUpdates { get; set; } = true;
+
+    /// <summary>Set when the user chose to run a downloaded exe without installing it.</summary>
+    public bool SkipInstallPrompt { get; set; }
+
     public bool ShowCpuInTaskbar { get; set; } = true;
 
     public bool ShowMemoryInTaskbar { get; set; } = true;

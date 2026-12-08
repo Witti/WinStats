@@ -11,6 +11,10 @@
     <AssemblyName>WinStats</AssemblyName>
     <RootNamespace>WinStats</RootNamespace>
     <Product>WinStats</Product>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- Release pipelines pass the real version and the address of their "latest release" API. -->
+    <Version>0.0.0-dev</Version>
+    <UpdateFeed></UpdateFeed>
     <Description>System monitor for the Windows taskbar</Description>
     <Authors>Daniel Wittberger</Authors>
     <Copyright>Copyright (c) 2026 Daniel Wittberger, MIT License</Copyright>
@@ -27,6 +31,10 @@
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <Using Include="WinStats.Core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdateFeed" Value="$(UpdateFeed)" />
   </ItemGroup>
 
   <ItemGroup>

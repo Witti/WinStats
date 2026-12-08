@@ -40,12 +40,15 @@ jobs:
           -p:IncludeNativeLibrariesForSelfExtract=true
           -p:EnableCompressionInSingleFile=true
           -p:Version=${{ env.VERSION }}
+          -p:UpdateFeed=${{ github.server_url }}/api/v1/repos/${{ github.repository }}/releases/latest
           -o publish
 
       - name: Package
         run: |
           command -v zip >/dev/null || (apt-get update -qq && apt-get install -y -qq zip)
           zip -j "WinStats-${VERSION}-win-x64.zip" publish/WinStats.exe README.md LICENSE
+          # The exe installs itself on first start, so it doubles as the installer; the app's updater looks for this name.
+          cp publish/WinStats.exe "WinStats-Setup-${VERSION}-win-x64.exe"
 
       # Uses the runner's automatic token, which may create releases in this repository.
       - name: Create release
@@ -58,4 +61,6 @@ jobs:
             Automatic build of ${{ github.sha }}.
 
             ${{ github.event.head_commit.message }}
-          files: WinStats-${{ env.VERSION }}-win-x64.zip
+          files: |-
+            WinStats-Setup-${{ env.VERSION }}-win-x64.exe
+            WinStats-${{ env.VERSION }}-win-x64.zip

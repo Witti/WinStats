@@ -138,4 +138,26 @@
   <data name="Palette_Lavender" xml:space="preserve"><value>Lavande</value></data>
   <data name="Palette_Mono" xml:space="preserve"><value>Niveaux de gris</value></data>
   <data name="Palette_Accent" xml:space="preserve"><value>Couleur d&apos;accentuation Windows</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Menu_General" xml:space="preserve"><value>GÉNÉRAL</value></data>
+  <data name="Menu_Autostart" xml:space="preserve"><value>Démarrer avec Windows</value></data>
+  <data name="Menu_AutostartAdmin" xml:space="preserve"><value>Démarrer en tant qu&apos;administrateur</value></data>
+  <data name="Menu_AutostartAdminHint" xml:space="preserve"><value>affiche le trafic par processus ; demande l&apos;autorisation une fois</value></data>
+  <data name="Menu_Updates" xml:space="preserve"><value>Rechercher les mises à jour</value></data>
+  <data name="Menu_UpdatesHint" xml:space="preserve"><value>interroge {0} une fois par jour</value></data>
+  <data name="Menu_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Menu_Install" xml:space="preserve"><value>Installer WinStats…</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Mettre à jour vers la version {0}</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Téléchargement de la mise à jour… {0}</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>Échec du téléchargement, ouverture de la page de la version</value></data>
+  <data name="Setup_InstallTitle" xml:space="preserve"><value>Installer WinStats</value></data>
+  <data name="Setup_InstallText" xml:space="preserve"><value>WinStats est copié dans votre profil utilisateur et ajouté au menu Démarrer. Les droits d&apos;administrateur ne sont pas nécessaires. Vous pouvez le supprimer dans les paramètres Windows, sous Applications.</value></data>
+  <data name="Setup_Install" xml:space="preserve"><value>Installer</value></data>
+  <data name="Setup_RunOnce" xml:space="preserve"><value>Lancer sans installer</value></data>
+  <data name="Setup_UninstallTitle" xml:space="preserve"><value>Désinstaller WinStats</value></data>
+  <data name="Setup_UninstallText" xml:space="preserve"><value>WinStats est supprimé de cet ordinateur, y compris son entrée du menu Démarrer et son démarrage automatique.</value></data>
+  <data name="Setup_RemoveSettings" xml:space="preserve"><value>Supprimer aussi mes paramètres</value></data>
+  <data name="Setup_Uninstall" xml:space="preserve"><value>Désinstaller</value></data>
+  <data name="Setup_CloseFirst" xml:space="preserve"><value>WinStats est encore en cours d&apos;exécution et n&apos;a pas pu être fermé. Quittez-le depuis son menu et réessayez.</value></data>
+  <data name="Setup_Failed" xml:space="preserve"><value>Cela n&apos;a pas fonctionné : {0}</value></data>
 </root>

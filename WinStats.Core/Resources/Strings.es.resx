@@ -138,4 +138,26 @@
   <data name="Palette_Lavender" xml:space="preserve"><value>Lavanda</value></data>
   <data name="Palette_Mono" xml:space="preserve"><value>Escala de grises</value></data>
   <data name="Palette_Accent" xml:space="preserve"><value>Color de énfasis de Windows</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Menu_General" xml:space="preserve"><value>GENERAL</value></data>
+  <data name="Menu_Autostart" xml:space="preserve"><value>Iniciar con Windows</value></data>
+  <data name="Menu_AutostartAdmin" xml:space="preserve"><value>Iniciar como administrador</value></data>
+  <data name="Menu_AutostartAdminHint" xml:space="preserve"><value>muestra el tráfico por proceso; pide permiso una vez</value></data>
+  <data name="Menu_Updates" xml:space="preserve"><value>Buscar actualizaciones</value></data>
+  <data name="Menu_UpdatesHint" xml:space="preserve"><value>consulta {0} una vez al día</value></data>
+  <data name="Menu_Version" xml:space="preserve"><value>Versión {0}</value></data>
+  <data name="Menu_Install" xml:space="preserve"><value>Instalar WinStats…</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Actualizar a la versión {0}</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Descargando la actualización… {0}</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>Error de descarga, abriendo la página de la versión</value></data>
+  <data name="Setup_InstallTitle" xml:space="preserve"><value>Instalar WinStats</value></data>
+  <data name="Setup_InstallText" xml:space="preserve"><value>WinStats se copia en tu perfil de usuario y se añade al menú Inicio. No se necesitan permisos de administrador. Puedes quitarlo en la configuración de Windows, en Aplicaciones.</value></data>
+  <data name="Setup_Install" xml:space="preserve"><value>Instalar</value></data>
+  <data name="Setup_RunOnce" xml:space="preserve"><value>Ejecutar sin instalar</value></data>
+  <data name="Setup_UninstallTitle" xml:space="preserve"><value>Desinstalar WinStats</value></data>
+  <data name="Setup_UninstallText" xml:space="preserve"><value>WinStats se quita de este equipo, incluida su entrada del menú Inicio y el inicio automático.</value></data>
+  <data name="Setup_RemoveSettings" xml:space="preserve"><value>Quitar también mi configuración</value></data>
+  <data name="Setup_Uninstall" xml:space="preserve"><value>Desinstalar</value></data>
+  <data name="Setup_CloseFirst" xml:space="preserve"><value>WinStats sigue en ejecución y no se pudo cerrar. Sal desde su menú e inténtalo de nuevo.</value></data>
+  <data name="Setup_Failed" xml:space="preserve"><value>No ha funcionado: {0}</value></data>
 </root>

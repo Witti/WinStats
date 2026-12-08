@@ -41,12 +41,15 @@ jobs:
           -p:IncludeNativeLibrariesForSelfExtract=true
           -p:EnableCompressionInSingleFile=true
           -p:Version=${{ env.VERSION }}
+          -p:UpdateFeed=https://api.github.com/repos/${{ github.repository }}/releases/latest
           -o publish
 
       - name: Package
         shell: pwsh
         run: |
           Compress-Archive -Path publish/WinStats.exe, README.md, LICENSE -DestinationPath "WinStats-$env:VERSION-win-x64.zip"
+          # The exe installs itself on first start, so it doubles as the installer; the app's updater looks for this name.
+          Copy-Item publish/WinStats.exe "WinStats-Setup-$env:VERSION-win-x64.exe"
 
       - name: Create release
         uses: softprops/action-gh-release@v2
@@ -55,4 +58,6 @@ jobs:
           name: WinStats ${{ env.VERSION }}
           target_commitish: ${{ github.sha }}
           generate_release_notes: true
-          files: WinStats-${{ env.VERSION }}-win-x64.zip
+          files: |
+            WinStats-Setup-${{ env.VERSION }}-win-x64.exe
+            WinStats-${{ env.VERSION }}-win-x64.zip

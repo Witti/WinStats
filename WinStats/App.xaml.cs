@@ -33,6 +33,37 @@ public partial class App : Application
             System.Globalization.CultureInfo.CurrentCulture = culture;
         }
 
+        // "--install" and "--uninstall" (each with optional "--silent") set the app up or remove it, then exit.
+        // "--uninstall --purge" also removes the settings.
+        bool silent = e.Args.Contains("--silent");
+        if (e.Args.Contains("--install") || e.Args.Contains("--uninstall"))
+        {
+            var setupSettings = Services.Settings.Load();
+            Views.Theme.Apply(setupSettings.ThemeMode, setupSettings.Palette);
+            int exitCode = e.Args.Contains("--uninstall")
+                ? SetupFlow.Uninstall(setupSettings, silent, removeSettings: e.Args.Contains("--purge"))
+                : SetupFlow.Install(setupSettings, silent);
+            Shutdown(exitCode);
+            return;
+        }
+
+        // A release exe started from somewhere else (e.g. the Downloads folder) offers to install itself once.
+        if (snapshotDir is null && !Services.AppInfo.IsDevBuild && !Services.AppInfo.IsInstalled)
+        {
+            var firstRunSettings = Services.Settings.Load();
+            if (!firstRunSettings.SkipInstallPrompt)
+            {
+                Views.Theme.Apply(firstRunSettings.ThemeMode, firstRunSettings.Palette);
+                if (SetupFlow.OfferInstall(firstRunSettings))
+                {
+                    Shutdown();
+                    return;
+                }
+                firstRunSettings.SkipInstallPrompt = true;
+                firstRunSettings.Save();
+            }
+        }
+
         if (snapshotDir is null)
         {
             _singleInstance = new Mutex(initiallyOwned: true, @"Local\WinStats.SingleInstance", out bool isFirst);
