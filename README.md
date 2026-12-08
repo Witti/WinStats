@@ -22,9 +22,13 @@ The exe is not code-signed, so Windows SmartScreen may warn on the first start (
 
 ## On the taskbar
 
-CPU, RAM, GPU, SSD (active time) and network upload/download sit left of the notification area in normal-sized text.
-Clicking a line opens that module's panel, right-clicking opens the menu. Each line can be switched off in the menu.
-The values hide while a full-screen app is in front.
+CPU, RAM, GPU, SSD (active time) and network upload/download sit left of the notification area in normal-sized text,
+on the taskbar of every monitor. Clicking a value opens that module's panel, right-clicking opens the menu.
+
+In the menu you choose which values appear (also temperature, battery and the Claude limits), the text size, one
+line instead of two, and whether the network rates are on the left or right. The values hide on a monitor while a
+full-screen app covers it; optionally a one-line overlay with graphics card, CPU, memory and latency is shown in a
+corner of that monitor instead. The overlay works over borderless full-screen windows, not over exclusive full screen.
 
 The tray icon also shows the network rates (as numbers or a small history chart) and opens the network panel.
 
@@ -37,13 +41,31 @@ The tray icon also shows the network rates (as numbers or a small history chart)
 - **Graphics card:** load per engine, temperature, fan, power, clocks, video memory, top processes
 - **Storage:** drives with fill level, model, health and active time, read/write rates, totals since startup,
   top processes by I/O
-- **Network:** rates, history, totals since startup, interface, addresses, latency and jitter,
+- **Network:** rates, history, totals since startup, data usage per day and month (kept across restarts, with the
+  programs that used most when running as administrator), interface, addresses, latency and jitter,
   top processes by traffic
+- **Sensors:** temperatures, fans, voltages and power through
+  [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor). Graphics card sensors work
+  right away. Drive temperature and wear need WinStats running as administrator; CPU temperature, mainboard fans
+  and voltages additionally need the [PawnIO](https://pawnio.eu) driver, which WinStats does not install.
+  The library is only loaded when the sensors panel is opened.
+- **Battery:** the computer's battery (charge, time left, health, cycles, power) and the charge of Bluetooth
+  devices that report one, such as mice, keyboards, headsets and controllers
 
 - **Claude limits** (optional, off by default): how much of the 5-hour and the weekly limit of a Claude Pro or Max
   subscription is used, and when each resets
 
-Apart from network traffic per process (ETW kernel events), nothing needs administrator rights.
+**In every panel:** the pin in the corner keeps a panel open and on top; a pinned panel can be dragged anywhere,
+for example onto a second monitor, and comes back there after a restart. Right-clicking a row in a "top processes"
+list opens the program's folder or ends it (all its processes).
+
+**Notifications** (can be switched off): graphics card at 85 °C or more, a drive at least 95 % full, memory at
+least 95 % full, connection lost and restored, a battery at 10 % or less, a Claude limit at 90 % or more.
+Each is reported once and then stays quiet for ten minutes. The two thresholds for temperature and drives are
+`GpuTemperatureAlert` and `DriveFullAlert` in the settings file.
+
+Apart from network traffic per process (ETW kernel events) and the sensors named above, nothing needs
+administrator rights.
 The public IP is only looked up when that is switched on in the menu.
 
 ## Claude limits
@@ -85,14 +107,15 @@ dotnet run --project WinStats
 For that run, `--theme Dark|Light|System`, `--palette <id>` and `--lang en|de|fr|es` choose a theme and language
 without saving them.
 
-Settings are stored in `%APPDATA%\WinStats\settings.json`, errors in `%APPDATA%\WinStats\error.log`.
+Settings are stored in `%APPDATA%\WinStats\settings.json`, the data usage history in `traffic.json` next to it,
+errors in `error.log`.
 
 ## Structure and tests
 
 - `WinStats` – the Windows app (WPF): data sources, panels, taskbar, tray
 - `WinStats.Core` – platform-independent logic: translations, formatting, parsing of performance counter names,
-  GPU load calculation, grouping of process lists, contrast of theme colours, version comparison and reading
-  the release feed
+  GPU load calculation, grouping of process lists, contrast of theme colours, version comparison, reading
+  the release feed, the data usage ledger and the rules for when a notification is due
 - `WinStats.Tests` – xUnit tests for `WinStats.Core` and the translations; they run on Windows and Linux
 
 ```powershell
@@ -132,5 +155,6 @@ stays on your computer. The Claude limits module makes no network connection of 
 [MIT](LICENSE) © 2026 Daniel Wittberger.
 
 Libraries used: [Microsoft.Diagnostics.Tracing.TraceEvent](https://github.com/microsoft/perfview) and
-[System.Management](https://github.com/dotnet/runtime) (both MIT), for the tests [xUnit](https://github.com/xunit/xunit)
-(Apache 2.0). WinStats is inspired by [Stats](https://github.com/exelban/stats) for macOS but contains no code from it.
+[System.Management](https://github.com/dotnet/runtime) (both MIT),
+[LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL 2.0) with its own
+dependencies, for the tests [xUnit](https://github.com/xunit/xunit) (Apache 2.0). WinStats is inspired by [Stats](https://github.com/exelban/stats) for macOS but contains no code from it.

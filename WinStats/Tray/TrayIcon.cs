@@ -44,6 +44,13 @@ internal sealed class TrayIcon : IDisposable
         _iconHandle = handle;
     }
 
+    /// <summary>Shows a Windows notification; <paramref name="warning"/> picks the warning icon instead of the info icon.</summary>
+    public void Notify(string title, string text, bool warning)
+    {
+        _icon.Visible = true;
+        _icon.ShowBalloonTip(6000, title, text, warning ? ToolTipIcon.Warning : ToolTipIcon.Info);
+    }
+
     public void Dispose()
     {
         _icon.Visible = false;

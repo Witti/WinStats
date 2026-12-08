@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Input;
+using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using Microsoft.Win32;
@@ -8,16 +8,21 @@ using WinStats.Services;
 
 namespace WinStats.Views;
 
-public enum Module { Cpu, Memory, Gpu, Storage, Network, Claude }
+public enum Module { Cpu, Memory, Gpu, Storage, Network, Claude, Sensors, Battery }
 
-/// <summary>What the taskbar shows in one update; a null load hides that line, NaN shows it without a value yet.</summary>
-public readonly record struct TaskbarValues(
-    double? Cpu, double? Memory, double? Gpu, double? Disk, bool ShowNetwork, double UploadRate, double DownloadRate,
-    double? ClaudeSession = null, double? ClaudeWeek = null);
+/// <summary>One value on the taskbar. Level 0 is normal, 1 a warning (orange), 2 critical (red).</summary>
+public sealed record TaskbarItem(Module Module, string Label, string Text, int Level = 0);
+
+/// <summary>What the taskbar shows in one update.</summary>
+public sealed record TaskbarContent(IReadOnlyList<TaskbarItem> Items, bool ShowNetwork, double UploadRate, double DownloadRate);
+
+/// <summary>How it is laid out: text size ("Small", "Medium", "Large"), one line instead of two, network on the left.</summary>
+public sealed record TaskbarLayout(string Size, bool Compact, bool NetworkFirst);
 
 /// <summary>
-/// CPU, RAM and network rates in normal-sized text, sitting on the taskbar just left of the notification area.
+/// The values in normal-sized text on a taskbar, in the free space left of the notification area.
 /// Tray icons are fixed at 16 px at 100 % scaling, which is too small for numbers.
+/// There is one widget per taskbar, so every monitor shows the values.
 /// </summary>
 public partial class TaskbarWidget : Window
 {
@@ -33,12 +38,26 @@ public partial class TaskbarWidget : Window
         Frozen(Color.FromRgb(0x1C, 0x1C, 0x1E)), Frozen(Color.FromRgb(0x6E, 0x6E, 0x73)),
         Frozen(Color.FromRgb(0xC7, 0x6E, 0x00)), Frozen(Color.FromRgb(0xD7, 0x00, 0x15)));
 
-    private Colors _colors = OnDarkTaskbar;
+    private static readonly Brush HitArea = Frozen(Color.FromArgb(1, 0, 0, 0));
 
+    /// <summary>Sizes per text size setting; two "Large" lines use the full 48 px of the taskbar.</summary>
+    private sealed record Metrics(double Font, double LabelFont, double RowHeight, double RowWidth, double NetworkWidth);
+
+    private static Metrics MetricsFor(string size) => size switch
+    {
+        "Small" => new Metrics(13, 11, 19, 76, 116),
+        "Large" => new Metrics(17, 13, 24, 98, 150),
+        _ => new Metrics(15, 12, 22, 86, 132),
+    };
+
+    private readonly IntPtr _taskbar;
+    private readonly List<(Module Module, TextBlock Label, TextBlock Value)> _rows = [];
+    private string _signature = "";
     private IntPtr _hwnd;
 
-    public TaskbarWidget()
+    public TaskbarWidget(IntPtr taskbar)
     {
+        _taskbar = taskbar;
         InitializeComponent();
         SourceInitialized += (_, _) =>
         {
@@ -47,12 +66,7 @@ public partial class TaskbarWidget : Window
             int style = GetWindowLong(_hwnd, GWL_EXSTYLE);
             SetWindowLong(_hwnd, GWL_EXSTYLE, style | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE);
         };
-        Hook(CpuRow, Module.Cpu);
-        Hook(RamRow, Module.Memory);
-        Hook(GpuRow, Module.Gpu);
-        Hook(DiskRow, Module.Storage);
-        Hook(NetworkSection, Module.Network);
-        Hook(ClaudeSection, Module.Claude);
+        NetworkSection.MouseLeftButtonUp += (_, _) => RaiseClicked(Module.Network, NetworkSection);
         MouseRightButtonUp += (_, e) =>
         {
             e.Handled = true;
@@ -60,94 +74,158 @@ public partial class TaskbarWidget : Window
         };
     }
 
-    /// <summary>A section was clicked; the second value is its horizontal centre on screen, in DIPs.</summary>
-    public event Action<Module, double>? Clicked;
+    public IntPtr Taskbar => _taskbar;
+
+    /// <summary>A value was clicked; the second argument is its horizontal centre on screen, in physical pixels.</summary>
+    public event Action<Module, int>? Clicked;
     public event Action? MenuRequested;
 
-    private void Hook(FrameworkElement section, Module module) =>
-        section.MouseLeftButtonUp += (_, _) =>
-        {
-            Point center = section.TranslatePoint(new Point(section.ActualWidth / 2, 0), this);
-            Clicked?.Invoke(module, Left + center.X);
-        };
-
-    /// <summary>Called once per second: new numbers, plus re-checking position, theme and fullscreen apps.</summary>
-    public void Update(TaskbarValues v)
+    private void RaiseClicked(Module module, FrameworkElement element)
     {
-        Show(v, UsesLightTaskbar());
+        Point center = element.PointToScreen(new Point(element.ActualWidth / 2, 0));
+        Clicked?.Invoke(module, (int)center.X);
+    }
 
-        bool any = v.Cpu is not null || v.Memory is not null || v.Gpu is not null || v.Disk is not null || v.ShowNetwork || v.ClaudeSession is not null;
-        if (!any || !TryGetPlacement(out Rect placement) || ForegroundIsFullscreen())
+    /// <summary>
+    /// Called once per second: new values, plus re-checking position, taskbar colour and full-screen apps.
+    /// <paramref name="fullscreenMonitor"/> is the monitor covered by a full-screen app, or zero.
+    /// </summary>
+    public void Update(TaskbarContent content, TaskbarLayout layout, IntPtr fullscreenMonitor)
+    {
+        Show(content, layout, UsesLightTaskbar());
+
+        bool hidden = (content.Items.Count == 0 && !content.ShowNetwork)
+                      || !Desktop.TryGetRect(_taskbar, out PixelRect bar)
+                      || bar.Height < 20 // a hidden auto-hide taskbar leaves only a sliver on screen
+                      || (fullscreenMonitor != IntPtr.Zero && fullscreenMonitor == Desktop.MonitorOf(_taskbar));
+        if (hidden)
         {
             if (IsVisible) Hide();
             return;
         }
 
+        Desktop.TryGetRect(_taskbar, out bar);
+        double scale = Desktop.ScaleOf(_taskbar);
+        Height = bar.Height / scale;
         if (!IsVisible) Show();
-        Left = placement.Left;
-        Top = placement.Top;
-        Height = placement.Height;
+        UpdateLayout();
 
-        // Clicking the taskbar raises it above us; put the widget back on top without activating it.
-        SetWindowPos(_hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        int width = (int)Math.Ceiling(ActualWidth * scale);
+        int right = Desktop.RightEdgeOfFreeSpace(_taskbar, bar, scale);
+        // Clicking the taskbar raises it above us; this also puts the widget back on top without activating it.
+        SetWindowPos(_hwnd, HWND_TOPMOST, right - width - 4, bar.Top, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
     }
 
-    private void Show(TaskbarValues v, bool lightTaskbar)
+    private void Show(TaskbarContent content, TaskbarLayout layout, bool lightTaskbar)
     {
-        _colors = lightTaskbar ? OnLightTaskbar : OnDarkTaskbar;
-        Brush text = _colors.Text;
-        Resources["TaskbarMuted"] = _colors.Muted;
-        UpArrow.Foreground = Theme.AccentBrush(Theme.Current.Palette.Secondary, lightTaskbar);
-        DownArrow.Foreground = Theme.AccentBrush(Theme.Current.Palette.Primary, lightTaskbar);
+        Colors colors = lightTaskbar ? OnLightTaskbar : OnDarkTaskbar;
+        Metrics m = MetricsFor(layout.Size);
+        int lines = layout.Compact ? 1 : 2;
 
-        SetLoad(CpuRow, CpuText, v.Cpu, text);
-        SetLoad(RamRow, RamText, v.Memory, text);
-        SetLoad(GpuRow, GpuText, v.Gpu, text);
-        SetLoad(DiskRow, DiskText, v.Disk, text);
-        SetLoad(ClaudeSessionRow, ClaudeSessionText, v.ClaudeSession, text);
-        SetLoad(ClaudeWeekRow, ClaudeWeekText, v.ClaudeWeek, text);
-        ClaudeSection.Visibility = v.ClaudeSession is not null || v.ClaudeWeek is not null ? Visibility.Visible : Visibility.Collapsed;
-        LoadSection.Visibility = v.Cpu is not null || v.Memory is not null ? Visibility.Visible : Visibility.Collapsed;
-        LoadSection2.Visibility = v.Gpu is not null || v.Disk is not null ? Visibility.Visible : Visibility.Collapsed;
+        // The rows are only rebuilt when the set of values or the layout changes; otherwise just the texts.
+        string signature = string.Join(",", content.Items.Select(i => i.Module + i.Label)) + $"|{layout}";
+        if (signature != _signature)
+        {
+            _signature = signature;
+            Build(content.Items, m, lines);
+            Root.Children.Clear();
+            if (layout.NetworkFirst)
+            {
+                Root.Children.Add(NetworkSection);
+                Root.Children.Add(Rows);
+            }
+            else
+            {
+                Root.Children.Add(Rows);
+                Root.Children.Add(NetworkSection);
+            }
+            Rows.Margin = new Thickness(layout.NetworkFirst ? 4 : 0, 0, layout.NetworkFirst ? 0 : 4, 0);
+        }
 
-        NetworkSection.Visibility = v.ShowNetwork ? Visibility.Visible : Visibility.Collapsed;
-        UploadText.Text = ByteFormat.Rate(v.UploadRate);
-        DownloadText.Text = ByteFormat.Rate(v.DownloadRate);
-        UploadText.Foreground = text;
-        DownloadText.Foreground = text;
+        for (int i = 0; i < _rows.Count && i < content.Items.Count; i++)
+        {
+            TaskbarItem item = content.Items[i];
+            _rows[i].Label.Foreground = colors.Muted;
+            _rows[i].Value.Text = item.Text;
+            _rows[i].Value.Foreground = item.Level switch { 2 => colors.Critical, 1 => colors.Warning, _ => colors.Text };
+        }
+
+        Rows.Visibility = content.Items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        NetworkSection.Visibility = content.ShowNetwork ? Visibility.Visible : Visibility.Collapsed;
+        NetworkTwoLines.Visibility = layout.Compact ? Visibility.Collapsed : Visibility.Visible;
+        NetworkOneLine.Visibility = layout.Compact ? Visibility.Visible : Visibility.Collapsed;
+        NetworkSection.Width = layout.Compact ? double.NaN : m.NetworkWidth;
+
+        Brush up = Theme.AccentBrush(Theme.Current.Palette.Secondary, lightTaskbar);
+        Brush down = Theme.AccentBrush(Theme.Current.Palette.Primary, lightTaskbar);
+        string upload = ByteFormat.Rate(content.UploadRate), download = ByteFormat.Rate(content.DownloadRate);
+        foreach (var (arrow, text, brush, value) in new[]
+                 {
+                     (UpArrow, UploadText, up, upload), (DownArrow, DownloadText, down, download),
+                     (UpArrowCompact, UploadTextCompact, up, upload), (DownArrowCompact, DownloadTextCompact, down, download),
+                 })
+        {
+            arrow.Foreground = brush;
+            arrow.FontSize = text.FontSize = m.Font;
+            text.Foreground = colors.Text;
+            text.Text = value;
+        }
+        // A fixed width keeps the compact line from jumping when a value gets a digit more or less.
+        UploadTextCompact.Width = DownloadTextCompact.Width = m.Font * 5.2;
+        foreach (TextBlock line in new[] { UploadText, DownloadText, UpArrow, DownArrow })
+        {
+            line.LineHeight = m.RowHeight - 3;
+            line.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+        }
     }
 
-    private void SetLoad(FrameworkElement row, System.Windows.Controls.TextBlock value, double? load, Brush normal)
+    private void Build(IReadOnlyList<TaskbarItem> items, Metrics m, int lines)
     {
-        row.Visibility = load is null ? Visibility.Collapsed : Visibility.Visible;
-        if (load is not { } l) return;
-        value.Text = double.IsNaN(l) ? "–" : Fmt.Percent(l);
-        value.Foreground = LoadBrush(l, normal);
-    }
+        Rows.Children.Clear();
+        _rows.Clear();
+        Rows.Height = m.RowHeight * lines;
 
-    /// <summary>Orange from 75 %, red from 90 %.</summary>
-    private Brush LoadBrush(double load, Brush normal) => Readings.LoadLevel(load) switch
-    {
-        2 => _colors.Critical,
-        1 => _colors.Warning,
-        _ => normal,
-    };
+        foreach (TaskbarItem item in items)
+        {
+            var row = new Grid { Background = HitArea, Width = m.RowWidth, Height = m.RowHeight };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition());
+
+            var label = new TextBlock { Text = item.Label, FontSize = m.LabelFont, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+            var value = new TextBlock
+            {
+                FontSize = m.Font,
+                FontWeight = FontWeights.SemiBold,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 6, 0),
+            };
+            Grid.SetColumn(value, 1);
+            row.Children.Add(label);
+            row.Children.Add(value);
+
+            Module module = item.Module;
+            row.MouseLeftButtonUp += (_, _) => RaiseClicked(module, row);
+            Rows.Children.Add(row);
+            _rows.Add((module, label, value));
+        }
+    }
 
     /// <summary>Renders the widget on a taskbar-coloured background to a PNG, without showing it (for snapshots).</summary>
-    public void SavePreview(string path, TaskbarValues values, bool lightTaskbar)
+    public void SavePreview(string path, TaskbarContent content, TaskbarLayout layout, bool lightTaskbar)
     {
-        Show(values, lightTaskbar);
+        Show(content, layout, lightTaskbar);
 
-        var content = (FrameworkElement)Content;
-        var host = new System.Windows.Controls.Border
+        var element = (FrameworkElement)Content;
+        var host = new Border
         {
             Background = new SolidColorBrush(lightTaskbar ? Color.FromRgb(0xEE, 0xEE, 0xF0) : Color.FromRgb(0x20, 0x20, 0x20)),
-            Height = Height,
+            Height = 48,
         };
         Content = null;
-        host.Child = content;
-        host.Measure(new Size(double.PositiveInfinity, Height));
-        var size = new Size(Math.Ceiling(host.DesiredSize.Width), Height);
+        host.Child = element;
+        host.Measure(new Size(double.PositiveInfinity, 48));
+        var size = new Size(Math.Ceiling(host.DesiredSize.Width), 48);
         host.Arrange(new Rect(size));
 
         var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)size.Width, (int)size.Height, 96, 96, PixelFormats.Pbgra32);
@@ -157,46 +235,8 @@ public partial class TaskbarWidget : Window
         using (var file = System.IO.File.Create(path)) encoder.Save(file);
 
         host.Child = null;
-        Content = content;
-    }
-
-    /// <summary>Directly left of the notification area, full taskbar height, in device-independent units.</summary>
-    private bool TryGetPlacement(out Rect placement)
-    {
-        placement = Rect.Empty;
-        IntPtr taskbar = FindWindow("Shell_TrayWnd", null);
-        if (taskbar == IntPtr.Zero || !GetWindowRect(taskbar, out RECT bar)) return false;
-
-        IntPtr tray = FindWindowEx(taskbar, IntPtr.Zero, "TrayNotifyWnd", null);
-        int right = tray != IntPtr.Zero && GetWindowRect(tray, out RECT notify) && notify.Left > bar.Left
-            ? notify.Left
-            : bar.Right - 400;
-
-        // A hidden auto-hide taskbar leaves only a sliver on screen.
-        if (bar.Bottom - bar.Top < 20) return false;
-
-        double scale = GetDpiForWindow(taskbar) / 96.0;
-        double height = (bar.Bottom - bar.Top) / scale;
-        double width = ActualWidth > 0 ? ActualWidth : DesiredSize.Width;
-        placement = new Rect(right / scale - width - 4, bar.Top / scale, width, height);
-        return true;
-    }
-
-    private static bool ForegroundIsFullscreen()
-    {
-        IntPtr window = GetForegroundWindow();
-        if (window == IntPtr.Zero || !GetWindowRect(window, out RECT rect)) return false;
-
-        var name = new System.Text.StringBuilder(64);
-        GetClassName(window, name, name.Capacity);
-        string cls = name.ToString();
-        if (cls is "Progman" or "WorkerW" or "Shell_TrayWnd") return false;
-
-        IntPtr monitor = MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST);
-        var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
-        if (!GetMonitorInfo(monitor, ref info)) return false;
-        RECT m = info.rcMonitor;
-        return rect.Left <= m.Left && rect.Top <= m.Top && rect.Right >= m.Right && rect.Bottom >= m.Bottom;
+        Content = element;
+        _signature = ""; // sizes may differ for the next real update
     }
 
     private static bool UsesLightTaskbar()
@@ -217,23 +257,8 @@ public partial class TaskbarWidget : Window
     private const int WS_EX_TOOLWINDOW = 0x80;
     private const int WS_EX_NOACTIVATE = 0x08000000;
     private static readonly IntPtr HWND_TOPMOST = new(-1);
-    private const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOACTIVATE = 0x10;
-    private const uint MONITOR_DEFAULTTONEAREST = 2;
+    private const uint SWP_NOSIZE = 0x1, SWP_NOACTIVATE = 0x10;
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct RECT { public int Left, Top, Right, Bottom; }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MONITORINFO { public int cbSize; public RECT rcMonitor, rcWork; public uint dwFlags; }
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string cls, string? name);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string? name);
-    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
-    [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr hwnd);
-    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr hwnd, System.Text.StringBuilder name, int max);
-    [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
-    [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
     [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr hwnd, int index);
     [DllImport("user32.dll")] private static extern int SetWindowLong(IntPtr hwnd, int index, int value);
     [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);

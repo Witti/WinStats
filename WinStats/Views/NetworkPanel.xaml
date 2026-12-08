@@ -83,6 +83,48 @@
             </Grid>
 
             <Border Style="{StaticResource SectionLine}" />
+            <!-- Data usage per day and month, kept across restarts -->
+            <TextBlock Text="{views:Tr Traffic_Title}" Style="{StaticResource SectionTitle}" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                <TextBlock Text="{views:Tr Traffic_Today}" Style="{StaticResource RowLabel}" />
+                <TextBlock Grid.Column="1" Margin="12,2.5,0,2.5" FontWeight="SemiBold" HorizontalAlignment="Right">
+                    <Run Text="↑ " Foreground="{DynamicResource Upload}" /><Run Text="{Binding Traffic.TodayUp, Mode=OneWay}" />
+                </TextBlock>
+                <TextBlock Grid.Column="2" Margin="14,2.5,0,2.5" FontWeight="SemiBold" HorizontalAlignment="Right">
+                    <Run Text="↓ " Foreground="{DynamicResource Download}" /><Run Text="{Binding Traffic.TodayDown, Mode=OneWay}" />
+                </TextBlock>
+                <TextBlock Grid.Row="1" Text="{views:Tr Traffic_Month}" Style="{StaticResource RowLabel}" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Margin="12,2.5,0,2.5" FontWeight="SemiBold" HorizontalAlignment="Right">
+                    <Run Text="↑ " Foreground="{DynamicResource Upload}" /><Run Text="{Binding Traffic.MonthUp, Mode=OneWay}" />
+                </TextBlock>
+                <TextBlock Grid.Row="1" Grid.Column="2" Margin="14,2.5,0,2.5" FontWeight="SemiBold" HorizontalAlignment="Right">
+                    <Run Text="↓ " Foreground="{DynamicResource Download}" /><Run Text="{Binding Traffic.MonthDown, Mode=OneWay}" />
+                </TextBlock>
+            </Grid>
+            <views:UsageChart x:Name="TrafficChart" Height="40" Margin="0,8,0,0" />
+            <TextBlock Text="{views:Tr Traffic_Last30}" FontSize="10" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" Margin="0,3,0,0" />
+            <StackPanel Visibility="{Binding Traffic.AppsVisibility, FallbackValue=Collapsed}">
+                <TextBlock Text="{views:Tr Traffic_TopApps}" FontSize="10" Foreground="{DynamicResource Muted}" Margin="0,8,0,2" />
+                <ItemsControl ItemsSource="{Binding Traffic.Apps}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" Margin="12,0,0,0" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <Border Style="{StaticResource SectionLine}" />
             <TextBlock Text="{views:Tr Network_Interface}" Style="{StaticResource SectionTitle}" />
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
@@ -129,7 +171,7 @@
                 <ItemsControl ItemsSource="{Binding Processes}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Grid Margin="0,2.5">
+                            <Grid Margin="0,2.5" Background="Transparent" ContextMenu="{DynamicResource ProcessMenu}" ContextMenuOpening="OnProcessMenuOpening">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="22" />
                                     <ColumnDefinition Width="*" />

@@ -32,6 +32,10 @@ public sealed class ProcessTrafficMonitor : IDisposable
 
     public string? Error { get; private set; }
 
+    /// <summary>Exact bytes per program counted by the last <see cref="Sample"/> call, for the traffic history.</summary>
+    public IReadOnlyDictionary<string, (long Up, long Down)> LastBytesByProgram { get; private set; } =
+        new Dictionary<string, (long Up, long Down)>();
+
     public void Start()
     {
         if (!IsAvailable) return;
@@ -91,11 +95,15 @@ public sealed class ProcessTrafficMonitor : IDisposable
 
         // Several processes of one program (browser tabs, helpers) are shown as one row.
         var current = new Dictionary<string, (double Up, double Down, string? Path)>();
+        var lastBytes = new Dictionary<string, (long Up, long Down)>();
+        LastBytesByProgram = lastBytes;
         foreach (var (pid, bytes) in batch)
         {
             var (name, path) = Describe(pid, now);
             current.TryGetValue(name, out var sum);
             current[name] = (sum.Up + bytes.Up / seconds, sum.Down + bytes.Down / seconds, sum.Path ?? path);
+            lastBytes.TryGetValue(name, out var counted);
+            lastBytes[name] = (counted.Up + bytes.Up, counted.Down + bytes.Down);
         }
 
         // Smooth the rates so rows do not flicker in and out between two samples.

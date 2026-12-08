@@ -88,6 +88,9 @@ public sealed class UsageChart : FrameworkElement
     public Brush TopBrush { get; set; } = Paint.Text;
     public Brush? BottomBrush { get; set; }
 
+    /// <summary>Text for the top of the scale; the default is "100 %".</summary>
+    public string? ScaleLabel { get; set; }
+
     /// <summary><paramref name="total"/> is the full bar; <paramref name="part"/> (optional) the share drawn in BottomBrush.</summary>
     public void SetData(double[] total, double[]? part = null)
     {
@@ -122,7 +125,7 @@ public sealed class UsageChart : FrameworkElement
             }
         }
 
-        FormattedText label = Paint.Label(this, Fmt.Percent(1), 9, Paint.Muted);
+        FormattedText label = Paint.Label(this, ScaleLabel ?? Fmt.Percent(1), 9, Paint.Muted);
         dc.DrawText(label, new Point(0, 0));
     }
 }

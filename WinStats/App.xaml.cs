@@ -82,6 +82,11 @@ public partial class App : Application
         if (snapshotDir is not null) _ = _controller.SnapshotAsync(snapshotDir);
     }
 
+    // Handlers of the process menu and row template declared in App.xaml.
+    private void OnProcessMenuOpening(object sender, System.Windows.Controls.ContextMenuEventArgs e) => Views.ProcessActions.OnOpening(sender, e);
+    private void OnProcessOpenLocation(object sender, RoutedEventArgs e) => Views.ProcessActions.OpenLocation();
+    private void OnProcessEnd(object sender, RoutedEventArgs e) => Views.ProcessActions.End();
+
     private void ReleaseSingleInstance()
     {
         if (_singleInstance is null) return;

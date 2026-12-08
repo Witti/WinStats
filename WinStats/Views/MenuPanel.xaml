@@ -15,6 +15,10 @@
         <Style x:Key="Hint" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource Muted}" />
             <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="SwitchRow" TargetType="CheckBox" BasedOn="{StaticResource Switch}">
+            <Setter Property="Margin" Value="0,5,0,3" />
         </Style>
     </views:PopupWindow.Resources>
 
@@ -27,85 +31,136 @@
             <Button x:Name="UpdateButton" Style="{StaticResource AccentButton}" Click="OnUpdateClick"
                     Margin="0,12,0,0" Visibility="Collapsed" />
 
-            <!-- Appearance -->
-            <TextBlock Text="{views:Tr Menu_Appearance}" Style="{StaticResource Heading}" />
-            <Border Style="{StaticResource SegmentBar}">
+            <!-- The settings are spread over three pages so the menu stays short. -->
+            <Border Style="{StaticResource SegmentBar}" Margin="0,12,0,0">
                 <UniformGrid Columns="3">
-                    <RadioButton x:Name="ModeSystem" GroupName="Mode" Style="{StaticResource Segment}" Content="{views:Tr Mode_System}" ToolTip="{views:Tr Mode_SystemTip}" Checked="OnModeChecked" />
-                    <RadioButton x:Name="ModeDark" GroupName="Mode" Style="{StaticResource Segment}" Content="{views:Tr Mode_Dark}" Checked="OnModeChecked" />
-                    <RadioButton x:Name="ModeLight" GroupName="Mode" Style="{StaticResource Segment}" Content="{views:Tr Mode_Light}" Checked="OnModeChecked" />
+                    <RadioButton x:Name="PageDisplay" GroupName="Page" Style="{StaticResource Segment}" Content="{views:Tr Menu_PageDisplay}" Checked="OnPageChecked" />
+                    <RadioButton x:Name="PageModules" GroupName="Page" Style="{StaticResource Segment}" Content="{views:Tr Menu_PageModules}" Checked="OnPageChecked" />
+                    <RadioButton x:Name="PageGeneral" GroupName="Page" Style="{StaticResource Segment}" Content="{views:Tr Menu_PageGeneral}" Checked="OnPageChecked" />
                 </UniformGrid>
             </Border>
 
-            <TextBlock Text="{views:Tr Menu_Colors}" Style="{StaticResource Heading}" />
-            <WrapPanel x:Name="Swatches" />
-            <TextBlock x:Name="PaletteName" Style="{StaticResource Hint}" Margin="2,4,0,0" />
+            <!-- Page 1: how it looks -->
+            <StackPanel x:Name="DisplayPage">
+                <TextBlock Text="{views:Tr Menu_Appearance}" Style="{StaticResource Heading}" />
+                <Border Style="{StaticResource SegmentBar}">
+                    <UniformGrid Columns="3">
+                        <RadioButton x:Name="ModeSystem" GroupName="Mode" Style="{StaticResource Segment}" Content="{views:Tr Mode_System}" ToolTip="{views:Tr Mode_SystemTip}" Checked="OnModeChecked" />
+                        <RadioButton x:Name="ModeDark" GroupName="Mode" Style="{StaticResource Segment}" Content="{views:Tr Mode_Dark}" Checked="OnModeChecked" />
+                        <RadioButton x:Name="ModeLight" GroupName="Mode" Style="{StaticResource Segment}" Content="{views:Tr Mode_Light}" Checked="OnModeChecked" />
+                    </UniformGrid>
+                </Border>
 
-            <!-- Taskbar -->
-            <TextBlock Text="{views:Tr Menu_Taskbar}" Style="{StaticResource Heading}" />
-            <WrapPanel Margin="0,0,0,-6">
-                <CheckBox x:Name="ChipCpu" Style="{StaticResource Chip}" Content="CPU" Click="OnSettingClicked" />
-                <CheckBox x:Name="ChipRam" Style="{StaticResource Chip}" Content="RAM" Click="OnSettingClicked" />
-                <CheckBox x:Name="ChipGpu" Style="{StaticResource Chip}" Content="GPU" Click="OnSettingClicked" />
-                <CheckBox x:Name="ChipDisk" Style="{StaticResource Chip}" Content="SSD" Click="OnSettingClicked" />
-                <CheckBox x:Name="ChipNetwork" Style="{StaticResource Chip}" Content="{views:Tr Network_Title}" Click="OnSettingClicked" />
-            </WrapPanel>
+                <TextBlock Text="{views:Tr Menu_Colors}" Style="{StaticResource Heading}" />
+                <WrapPanel x:Name="Swatches" />
+                <TextBlock x:Name="PaletteName" Style="{StaticResource Hint}" Margin="2,4,0,0" />
 
-            <TextBlock Text="{views:Tr Menu_TrayIcon}" Style="{StaticResource Heading}" />
-            <Border Style="{StaticResource SegmentBar}">
-                <UniformGrid Columns="2">
-                    <RadioButton x:Name="TrayText" GroupName="Tray" Style="{StaticResource Segment}" Content="{views:Tr Tray_Numbers}" Click="OnSettingClicked" />
-                    <RadioButton x:Name="TrayChart" GroupName="Tray" Style="{StaticResource Segment}" Content="{views:Tr Common_History}" Click="OnSettingClicked" />
-                </UniformGrid>
-            </Border>
+                <TextBlock Text="{views:Tr Menu_Taskbar}" Style="{StaticResource Heading}" />
+                <WrapPanel Margin="0,0,0,-6">
+                    <CheckBox x:Name="ChipCpu" Style="{StaticResource Chip}" Content="CPU" Click="OnSettingClicked" />
+                    <CheckBox x:Name="ChipRam" Style="{StaticResource Chip}" Content="RAM" Click="OnSettingClicked" />
+                    <CheckBox x:Name="ChipGpu" Style="{StaticResource Chip}" Content="GPU" Click="OnSettingClicked" />
+                    <CheckBox x:Name="ChipDisk" Style="{StaticResource Chip}" Content="SSD" Click="OnSettingClicked" />
+                    <CheckBox x:Name="ChipTemp" Style="{StaticResource Chip}" Content="{views:Tr Gpu_Temperature}" Click="OnSettingClicked" />
+                    <CheckBox x:Name="ChipBattery" Style="{StaticResource Chip}" Content="{views:Tr Battery_Title}" Click="OnSettingClicked" />
+                    <CheckBox x:Name="ChipNetwork" Style="{StaticResource Chip}" Content="{views:Tr Network_Title}" Click="OnSettingClicked" />
+                </WrapPanel>
 
-            <!-- Network -->
-            <TextBlock Text="{views:Tr Menu_Network}" Style="{StaticResource Heading}" />
-            <CheckBox x:Name="LatencySwitch" Style="{StaticResource Switch}" Click="OnSettingClicked">
-                <StackPanel>
-                    <TextBlock Text="{views:Tr Menu_Latency}" />
-                    <TextBlock Text="{views:Tr Menu_LatencyHint}" Style="{StaticResource Hint}" />
-                </StackPanel>
-            </CheckBox>
-            <CheckBox x:Name="PublicIpSwitch" Style="{StaticResource Switch}" Click="OnSettingClicked" Margin="0,6,0,3">
-                <StackPanel>
-                    <TextBlock Text="{views:Tr Menu_PublicIp}" />
-                    <TextBlock Text="{views:Tr Menu_PublicIpHint}" Style="{StaticResource Hint}" />
-                </StackPanel>
-            </CheckBox>
+                <TextBlock Text="{views:Tr Menu_TextSize}" Style="{StaticResource Heading}" />
+                <Border Style="{StaticResource SegmentBar}">
+                    <UniformGrid Columns="3">
+                        <RadioButton x:Name="SizeSmall" GroupName="Size" Style="{StaticResource Segment}" Content="{views:Tr Size_Small}" Click="OnSettingClicked" />
+                        <RadioButton x:Name="SizeMedium" GroupName="Size" Style="{StaticResource Segment}" Content="{views:Tr Size_Medium}" Click="OnSettingClicked" />
+                        <RadioButton x:Name="SizeLarge" GroupName="Size" Style="{StaticResource Segment}" Content="{views:Tr Size_Large}" Click="OnSettingClicked" />
+                    </UniformGrid>
+                </Border>
+                <CheckBox x:Name="CompactSwitch" Style="{StaticResource SwitchRow}" Click="OnSettingClicked" Content="{views:Tr Menu_Compact}" Margin="0,10,0,3" />
+                <CheckBox x:Name="NetworkFirstSwitch" Style="{StaticResource SwitchRow}" Click="OnSettingClicked" Content="{views:Tr Menu_NetworkFirst}" />
 
-            <!-- Claude -->
-            <TextBlock Text="{views:Tr Menu_Claude}" Style="{StaticResource Heading}" />
-            <CheckBox x:Name="ClaudeSwitch" Style="{StaticResource Switch}" Click="OnClaudeClicked">
-                <StackPanel>
-                    <TextBlock Text="{views:Tr Menu_ClaudeSwitch}" />
-                    <TextBlock Text="{views:Tr Menu_ClaudeHint}" Style="{StaticResource Hint}" TextWrapping="Wrap" />
-                </StackPanel>
-            </CheckBox>
+                <TextBlock Text="{views:Tr Menu_TrayIcon}" Style="{StaticResource Heading}" />
+                <Border Style="{StaticResource SegmentBar}">
+                    <UniformGrid Columns="2">
+                        <RadioButton x:Name="TrayText" GroupName="Tray" Style="{StaticResource Segment}" Content="{views:Tr Tray_Numbers}" Click="OnSettingClicked" />
+                        <RadioButton x:Name="TrayChart" GroupName="Tray" Style="{StaticResource Segment}" Content="{views:Tr Common_History}" Click="OnSettingClicked" />
+                    </UniformGrid>
+                </Border>
+            </StackPanel>
 
-            <!-- General -->
-            <TextBlock Text="{views:Tr Menu_General}" Style="{StaticResource Heading}" />
-            <CheckBox x:Name="AutostartSwitch" Style="{StaticResource Switch}" Click="OnAutostartClicked"
-                      Content="{views:Tr Menu_Autostart}" />
-            <CheckBox x:Name="AutostartAdminSwitch" Style="{StaticResource Switch}" Click="OnAutostartClicked" Margin="0,6,0,3">
-                <StackPanel>
-                    <TextBlock Text="{views:Tr Menu_AutostartAdmin}" />
-                    <TextBlock Text="{views:Tr Menu_AutostartAdminHint}" Style="{StaticResource Hint}" TextWrapping="Wrap" />
-                </StackPanel>
-            </CheckBox>
-            <CheckBox x:Name="UpdatesSwitch" Style="{StaticResource Switch}" Click="OnSettingClicked" Margin="0,6,0,3">
-                <StackPanel>
-                    <TextBlock Text="{views:Tr Menu_Updates}" />
-                    <TextBlock x:Name="UpdatesHint" Style="{StaticResource Hint}" />
-                </StackPanel>
-            </CheckBox>
+            <!-- Page 2: optional modules and what they may do -->
+            <StackPanel x:Name="ModulesPage" Visibility="Collapsed">
+                <TextBlock Text="{views:Tr Menu_Network}" Style="{StaticResource Heading}" />
+                <CheckBox x:Name="LatencySwitch" Style="{StaticResource SwitchRow}" Click="OnSettingClicked">
+                    <StackPanel>
+                        <TextBlock Text="{views:Tr Menu_Latency}" />
+                        <TextBlock Text="{views:Tr Menu_LatencyHint}" Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </CheckBox>
+                <CheckBox x:Name="PublicIpSwitch" Style="{StaticResource SwitchRow}" Click="OnSettingClicked">
+                    <StackPanel>
+                        <TextBlock Text="{views:Tr Menu_PublicIp}" />
+                        <TextBlock Text="{views:Tr Menu_PublicIpHint}" Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </CheckBox>
+
+                <TextBlock Text="{views:Tr Menu_Claude}" Style="{StaticResource Heading}" />
+                <CheckBox x:Name="ClaudeSwitch" Style="{StaticResource SwitchRow}" Click="OnClaudeClicked">
+                    <StackPanel>
+                        <TextBlock Text="{views:Tr Menu_ClaudeSwitch}" />
+                        <TextBlock Text="{views:Tr Menu_ClaudeHint}" Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </CheckBox>
+
+                <TextBlock Text="{views:Tr Menu_FullScreen}" Style="{StaticResource Heading}" />
+                <CheckBox x:Name="OverlaySwitch" Style="{StaticResource SwitchRow}" Click="OnSettingClicked">
+                    <StackPanel>
+                        <TextBlock Text="{views:Tr Menu_Overlay}" />
+                        <TextBlock Text="{views:Tr Menu_OverlayHint}" Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </CheckBox>
+                <Border x:Name="CornerBar" Style="{StaticResource SegmentBar}" Margin="0,8,0,0">
+                    <UniformGrid Columns="4">
+                        <RadioButton x:Name="CornerTopLeft" GroupName="Corner" Style="{StaticResource Segment}" Content="↖" Click="OnSettingClicked" />
+                        <RadioButton x:Name="CornerTopRight" GroupName="Corner" Style="{StaticResource Segment}" Content="↗" Click="OnSettingClicked" />
+                        <RadioButton x:Name="CornerBottomLeft" GroupName="Corner" Style="{StaticResource Segment}" Content="↙" Click="OnSettingClicked" />
+                        <RadioButton x:Name="CornerBottomRight" GroupName="Corner" Style="{StaticResource Segment}" Content="↘" Click="OnSettingClicked" />
+                    </UniformGrid>
+                </Border>
+
+                <TextBlock Text="{views:Tr Menu_Notifications}" Style="{StaticResource Heading}" />
+                <CheckBox x:Name="AlertsSwitch" Style="{StaticResource SwitchRow}" Click="OnSettingClicked">
+                    <StackPanel>
+                        <TextBlock Text="{views:Tr Menu_Alerts}" />
+                        <TextBlock Text="{views:Tr Menu_AlertsHint}" Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </CheckBox>
+            </StackPanel>
+
+            <!-- Page 3: the app itself -->
+            <StackPanel x:Name="GeneralPage" Visibility="Collapsed">
+                <TextBlock Text="{views:Tr Menu_General}" Style="{StaticResource Heading}" />
+                <CheckBox x:Name="AutostartSwitch" Style="{StaticResource SwitchRow}" Click="OnAutostartClicked"
+                          Content="{views:Tr Menu_Autostart}" />
+                <CheckBox x:Name="AutostartAdminSwitch" Style="{StaticResource SwitchRow}" Click="OnAutostartClicked">
+                    <StackPanel>
+                        <TextBlock Text="{views:Tr Menu_AutostartAdmin}" />
+                        <TextBlock Text="{views:Tr Menu_AutostartAdminHint}" Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </CheckBox>
+                <CheckBox x:Name="UpdatesSwitch" Style="{StaticResource SwitchRow}" Click="OnSettingClicked">
+                    <StackPanel>
+                        <TextBlock Text="{views:Tr Menu_Updates}" />
+                        <TextBlock x:Name="UpdatesHint" Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </CheckBox>
+
+                <Border Style="{StaticResource SectionLine}" Margin="-14,12,-14,6" />
+                <Button x:Name="InstallButton" Style="{StaticResource MenuCommand}" Tag="&#xE896;" Click="OnInstallClick"
+                        Content="{views:Tr Menu_Install}" Margin="-6,0" />
+                <Button x:Name="ElevateButton" Style="{StaticResource MenuCommand}" Tag="&#xE7EF;" Click="OnElevateClick"
+                        Content="{views:Tr Common_RestartAsAdmin}" Margin="-6,0" />
+            </StackPanel>
 
             <Border Style="{StaticResource SectionLine}" Margin="-14,12,-14,6" />
-
-            <Button x:Name="InstallButton" Style="{StaticResource MenuCommand}" Tag="&#xE896;" Click="OnInstallClick"
-                    Content="{views:Tr Menu_Install}" Margin="-6,0" />
-            <Button x:Name="ElevateButton" Style="{StaticResource MenuCommand}" Tag="&#xE7EF;" Click="OnElevateClick"
-                    Content="{views:Tr Common_RestartAsAdmin}" Margin="-6,0" />
             <Button Style="{StaticResource MenuCommand}" Tag="&#xE7E8;" Click="OnExitClick"
                     Content="{views:Tr Menu_Quit}" Margin="-6,0" />
             <TextBlock x:Name="VersionText" Style="{StaticResource Hint}" HorizontalAlignment="Center" Margin="0,6,0,0" />

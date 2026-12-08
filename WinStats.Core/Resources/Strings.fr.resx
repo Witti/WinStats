@@ -175,4 +175,54 @@
   <data name="Menu_ClaudeSwitch" xml:space="preserve"><value>Afficher les limites Claude</value></data>
   <data name="Menu_ClaudeHint" xml:space="preserve"><value>définit WinStats comme ligne d&apos;état de Claude Code</value></data>
   <data name="Setup_NetworkNote" xml:space="preserve"><value>WinStats recherche des mises à jour sur GitHub une fois par jour et mesure la latence par un ping vers 1.1.1.1. Les deux peuvent être désactivés dans le menu. Rien d&apos;autre n&apos;est envoyé tant que vous ne l&apos;activez pas.</value></data>
+  <data name="Traffic_Title" xml:space="preserve"><value>Consommation de données</value></data>
+  <data name="Traffic_Today" xml:space="preserve"><value>Aujourd&apos;hui</value></data>
+  <data name="Traffic_Month" xml:space="preserve"><value>Ce mois-ci</value></data>
+  <data name="Traffic_Last30" xml:space="preserve"><value>30 derniers jours</value></data>
+  <data name="Traffic_TopApps" xml:space="preserve"><value>Plus gros consommateurs ce mois-ci</value></data>
+  <data name="Sensors_Title" xml:space="preserve"><value>Capteurs</value></data>
+  <data name="Sensors_Loading" xml:space="preserve"><value>Lecture des capteurs…</value></data>
+  <data name="Sensors_None" xml:space="preserve"><value>Aucun capteur trouvé.</value></data>
+  <data name="Sensors_HintCpu" xml:space="preserve"><value>La température du processeur, les ventilateurs et les tensions de la carte mère nécessitent le pilote PawnIO (pawnio.eu) et WinStats lancé en tant qu&apos;administrateur.</value></data>
+  <data name="Sensors_HintStorage" xml:space="preserve"><value>La température et l&apos;usure des disques apparaissent lorsque WinStats est lancé en tant qu&apos;administrateur.</value></data>
+  <data name="Battery_Title" xml:space="preserve"><value>Batterie</value></data>
+  <data name="Battery_None" xml:space="preserve"><value>Aucune batterie, et aucun appareil sans fil qui en signale une.</value></data>
+  <data name="Battery_Remaining" xml:space="preserve"><value>Temps restant</value></data>
+  <data name="Battery_Health" xml:space="preserve"><value>Santé</value></data>
+  <data name="Battery_Cycles" xml:space="preserve"><value>Cycles de charge</value></data>
+  <data name="Battery_Devices" xml:space="preserve"><value>Appareils sans fil</value></data>
+  <data name="Battery_Charging" xml:space="preserve"><value>En charge</value></data>
+  <data name="Battery_PluggedIn" xml:space="preserve"><value>Sur secteur</value></data>
+  <data name="Battery_OnBattery" xml:space="preserve"><value>Sur batterie</value></data>
+  <data name="Panel_Pin" xml:space="preserve"><value>Garder ouvert</value></data>
+  <data name="Panel_Unpin" xml:space="preserve"><value>Détacher</value></data>
+  <data name="Process_OpenLocation" xml:space="preserve"><value>Ouvrir l&apos;emplacement du fichier</value></data>
+  <data name="Process_End" xml:space="preserve"><value>Arrêter {0}</value></data>
+  <data name="Menu_PageDisplay" xml:space="preserve"><value>Affichage</value></data>
+  <data name="Menu_PageModules" xml:space="preserve"><value>Modules</value></data>
+  <data name="Menu_PageGeneral" xml:space="preserve"><value>Général</value></data>
+  <data name="Menu_TextSize" xml:space="preserve"><value>TAILLE DU TEXTE DANS LA BARRE DES TÂCHES</value></data>
+  <data name="Size_Small" xml:space="preserve"><value>Petit</value></data>
+  <data name="Size_Medium" xml:space="preserve"><value>Moyen</value></data>
+  <data name="Size_Large" xml:space="preserve"><value>Grand</value></data>
+  <data name="Menu_Compact" xml:space="preserve"><value>Une ligne au lieu de deux</value></data>
+  <data name="Menu_NetworkFirst" xml:space="preserve"><value>Réseau à gauche</value></data>
+  <data name="Menu_FullScreen" xml:space="preserve"><value>PLEIN ÉCRAN</value></data>
+  <data name="Menu_Overlay" xml:space="preserve"><value>Afficher les valeurs par-dessus les applications en plein écran</value></data>
+  <data name="Menu_OverlayHint" xml:space="preserve"><value>carte graphique, processeur, mémoire et latence dans un coin</value></data>
+  <data name="Menu_Notifications" xml:space="preserve"><value>NOTIFICATIONS</value></data>
+  <data name="Menu_Alerts" xml:space="preserve"><value>Alertes</value></data>
+  <data name="Menu_AlertsHint" xml:space="preserve"><value>carte graphique chaude, disque ou mémoire plein, connexion perdue, batterie faible</value></data>
+  <data name="Alert_GpuHot" xml:space="preserve"><value>La carte graphique est chaude</value></data>
+  <data name="Alert_GpuHotText" xml:space="preserve"><value>Elle a atteint {0} °C.</value></data>
+  <data name="Alert_DriveFull" xml:space="preserve"><value>Le lecteur {0} est presque plein</value></data>
+  <data name="Alert_DriveFullText" xml:space="preserve"><value>{0} libres</value></data>
+  <data name="Alert_Offline" xml:space="preserve"><value>Connexion perdue</value></data>
+  <data name="Alert_OfflineText" xml:space="preserve"><value>La connexion réseau est interrompue.</value></data>
+  <data name="Alert_Online" xml:space="preserve"><value>Connexion rétablie</value></data>
+  <data name="Alert_OnlineText" xml:space="preserve"><value>Le réseau est de retour.</value></data>
+  <data name="Alert_MemoryFull" xml:space="preserve"><value>La mémoire est presque pleine</value></data>
+  <data name="Alert_MemoryFullText" xml:space="preserve"><value>{0} utilisés</value></data>
+  <data name="Alert_BatteryLow" xml:space="preserve"><value>Batterie faible</value></data>
+  <data name="Alert_ClaudeLimit" xml:space="preserve"><value>Limite Claude presque atteinte</value></data>
 </root>

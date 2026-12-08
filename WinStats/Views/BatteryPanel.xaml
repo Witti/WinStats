@@ -1,0 +1,63 @@
+<views:PopupWindow x:Class="WinStats.Views.BatteryPanel"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:WinStats.Views"
+        Title="WinStats battery">
+
+    <Border Style="{StaticResource PanelRoot}">
+        <StackPanel>
+            <TextBlock Text="{views:Tr Battery_Title}" Style="{StaticResource PanelTitle}" />
+            <Border Style="{StaticResource SectionLine}" />
+
+            <TextBlock Text="{views:Tr Battery_None}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" TextAlignment="Center"
+                       Margin="0,14,0,4" Visibility="{Binding EmptyVisibility}" />
+
+            <!-- The computer's own battery -->
+            <StackPanel Visibility="{Binding SystemVisibility}">
+                <Grid Margin="0,12,0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <views:DonutGauge x:Name="Gauge" Width="88" Height="88" />
+                    <Grid Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                        <TextBlock Text="{views:Tr Network_Status}" Style="{StaticResource RowLabel}" />
+                        <TextBlock Text="{Binding Status}" Style="{StaticResource RowValue}" />
+                        <TextBlock Grid.Row="1" Text="{views:Tr Battery_Remaining}" Style="{StaticResource RowLabel}" />
+                        <TextBlock Grid.Row="1" Text="{Binding Remaining}" Style="{StaticResource RowValue}" />
+                        <TextBlock Grid.Row="2" Text="{views:Tr Battery_Health}" Style="{StaticResource RowLabel}" />
+                        <TextBlock Grid.Row="2" Text="{Binding Health}" Style="{StaticResource RowValue}" />
+                        <TextBlock Grid.Row="3" Text="{views:Tr Battery_Cycles}" Style="{StaticResource RowLabel}" />
+                        <TextBlock Grid.Row="3" Text="{Binding Cycles}" Style="{StaticResource RowValue}" />
+                        <TextBlock Grid.Row="4" Text="{views:Tr Gpu_Power}" Style="{StaticResource RowLabel}" />
+                        <TextBlock Grid.Row="4" Text="{Binding Power}" Style="{StaticResource RowValue}" />
+                    </Grid>
+                </Grid>
+            </StackPanel>
+
+            <!-- Wireless devices -->
+            <StackPanel Visibility="{Binding DevicesVisibility}">
+                <Border Style="{StaticResource SectionLine}" Visibility="{Binding SystemVisibility}" />
+                <TextBlock Text="{views:Tr Battery_Devices}" Style="{StaticResource SectionTitle}" Margin="0,10,0,7" />
+                <ItemsControl ItemsSource="{Binding Devices}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="70" />
+                                    <ColumnDefinition Width="44" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                <views:Meter Grid.Column="1" Value="{Binding Charge}" Fill="{Binding Fill}" Height="6" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                <TextBlock Grid.Column="2" Text="{Binding Text}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</views:PopupWindow>

@@ -1,0 +1,24 @@
+<Window x:Class="WinStats.Views.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WinStats overlay"
+        SizeToContent="WidthAndHeight"
+        Left="-32000"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        IsHitTestVisible="False"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontSize="13"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <!-- A small translucent strip over a full-screen app; clicks go through it to the app below. -->
+    <Border Background="#B0101012" CornerRadius="6" Padding="10,5">
+        <TextBlock x:Name="Line" Foreground="#F2F2F7" FontWeight="SemiBold" />
+    </Border>
+</Window>

@@ -26,6 +26,7 @@ public partial class MenuPanel : PopupWindow
         UpdatesHint.Text = Loc.F("Menu_UpdatesHint", UpdateService.FeedHost);
         VersionText.Text = Loc.F("Menu_Version", AppInfo.Version);
         BuildSwatches();
+        PageDisplay.IsChecked = true;
         Load();
     }
 
@@ -104,7 +105,7 @@ public partial class MenuPanel : PopupWindow
     }
 
     /// <summary>Opens the menu (or closes it when open) with the current settings.</summary>
-    public void Open(double? anchorX)
+    public void Open(int? anchorX)
     {
         if (!IsVisible) Load();
         Toggle(anchorX);
@@ -168,6 +169,21 @@ public partial class MenuPanel : PopupWindow
             ChipGpu.IsChecked = _settings.ShowGpuInTaskbar;
             ChipDisk.IsChecked = _settings.ShowDiskInTaskbar;
             ChipNetwork.IsChecked = _settings.ShowTaskbarWidget;
+            ChipTemp.IsChecked = _settings.ShowTemperatureInTaskbar;
+            ChipBattery.IsChecked = _settings.ShowBatteryInTaskbar;
+            SizeSmall.IsChecked = _settings.TaskbarSize == "Small";
+            SizeLarge.IsChecked = _settings.TaskbarSize == "Large";
+            SizeMedium.IsChecked = _settings.TaskbarSize is not ("Small" or "Large");
+            CompactSwitch.IsChecked = _settings.TaskbarCompact;
+            NetworkFirstSwitch.IsChecked = _settings.TaskbarNetworkFirst;
+            AlertsSwitch.IsChecked = _settings.ShowAlerts;
+            OverlaySwitch.IsChecked = _settings.ShowOverlay;
+            CornerBar.IsEnabled = _settings.ShowOverlay;
+            CornerBar.Opacity = _settings.ShowOverlay ? 1 : 0.4;
+            CornerTopRight.IsChecked = _settings.OverlayCorner == "TopRight";
+            CornerBottomLeft.IsChecked = _settings.OverlayCorner == "BottomLeft";
+            CornerBottomRight.IsChecked = _settings.OverlayCorner == "BottomRight";
+            CornerTopLeft.IsChecked = _settings.OverlayCorner is not ("TopRight" or "BottomLeft" or "BottomRight");
 
             TrayText.IsChecked = _settings.TrayStyle != "Chart";
             TrayChart.IsChecked = _settings.TrayStyle == "Chart";
@@ -206,6 +222,17 @@ public partial class MenuPanel : PopupWindow
         _settings.MeasureLatency = LatencySwitch.IsChecked == true;
         _settings.ShowPublicIp = PublicIpSwitch.IsChecked == true;
         _settings.CheckForUpdates = UpdatesSwitch.IsChecked == true;
+        _settings.ShowTemperatureInTaskbar = ChipTemp.IsChecked == true;
+        _settings.ShowBatteryInTaskbar = ChipBattery.IsChecked == true;
+        _settings.TaskbarSize = SizeSmall.IsChecked == true ? "Small" : SizeLarge.IsChecked == true ? "Large" : "Medium";
+        _settings.TaskbarCompact = CompactSwitch.IsChecked == true;
+        _settings.TaskbarNetworkFirst = NetworkFirstSwitch.IsChecked == true;
+        _settings.ShowAlerts = AlertsSwitch.IsChecked == true;
+        _settings.ShowOverlay = OverlaySwitch.IsChecked == true;
+        _settings.OverlayCorner = CornerTopRight.IsChecked == true ? "TopRight" : CornerBottomLeft.IsChecked == true ? "BottomLeft"
+            : CornerBottomRight.IsChecked == true ? "BottomRight" : "TopLeft";
+        CornerBar.IsEnabled = _settings.ShowOverlay;
+        CornerBar.Opacity = _settings.ShowOverlay ? 1 : 0.4;
         Save();
     }
 
@@ -213,6 +240,23 @@ public partial class MenuPanel : PopupWindow
     {
         _settings.Save();
         SettingsChanged?.Invoke();
+    }
+
+    protected override bool CanPin => false;
+
+    private void OnPageChecked(object sender, RoutedEventArgs e)
+    {
+        if (DisplayPage is null || ModulesPage is null || GeneralPage is null) return; // still loading the XAML
+        DisplayPage.Visibility = sender == PageDisplay ? Visibility.Visible : Visibility.Collapsed;
+        ModulesPage.Visibility = sender == PageModules ? Visibility.Visible : Visibility.Collapsed;
+        GeneralPage.Visibility = sender == PageGeneral ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Shows one of the three pages (0-2); used for snapshots.</summary>
+    public void ShowPage(int index)
+    {
+        (index == 1 ? PageModules : index == 2 ? PageGeneral : PageDisplay).IsChecked = true;
+        UpdateLayout();
     }
 
     private void OnElevateClick(object sender, RoutedEventArgs e)

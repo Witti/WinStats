@@ -4,6 +4,26 @@ using WinStats.Services;
 
 namespace WinStats.Views;
 
+/// <summary>Data usage per day and month for the network panel.</summary>
+public sealed record TrafficState(
+    string TodayUp, string TodayDown, string MonthUp, string MonthDown,
+    double[] Days, string ScaleLabel, IReadOnlyList<ValueRow> Apps, Visibility AppsVisibility)
+{
+    public static TrafficState From(TrafficLedger ledger, DateOnly today)
+    {
+        TrafficTotal day = ledger.Day(today), month = ledger.Month(today);
+        IReadOnlyList<TrafficTotal> last = ledger.LastDays(today, 30);
+        long max = Math.Max(1, last.Max(d => d.Sum));
+        var apps = ledger.TopApps(today, 5)
+            .Select(a => new ValueRow(a.App, null, ByteFormat.Size(a.Total.Sum)))
+            .ToList();
+        return new TrafficState(
+            ByteFormat.Size(day.Up), ByteFormat.Size(day.Down), ByteFormat.Size(month.Up), ByteFormat.Size(month.Down),
+            last.Select(d => (double)d.Sum / max).ToArray(), ByteFormat.Size(max),
+            apps, apps.Count > 0 ? Visibility.Visible : Visibility.Collapsed);
+    }
+}
+
 public sealed record ProcessRow(string Name, ImageSource? Icon, string Download, string Upload);
 
 /// <summary>Everything the network panel shows, already formatted. Replaced as a whole once per second.</summary>
@@ -32,6 +52,9 @@ public sealed record PanelState(
     Visibility ProcessIdleVisibility,
     Visibility ElevationHintVisibility)
 {
+    /// <summary>Data usage history; set by the controller, which owns the ledger.</summary>
+    public TrafficState? Traffic { get; init; }
+
     public static PanelState From(
         NetworkSnapshot net,
         (double? LatencyMs, double? JitterMs) latency,

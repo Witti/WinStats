@@ -37,6 +37,39 @@ public sealed class Settings
     /// <summary>The status line command Claude Code had before WinStats replaced it; restored when switched off.</summary>
     public string? ClaudePreviousStatusLine { get; set; }
 
+    /// <summary>The hottest known temperature (graphics card, and CPU once sensors are available) as a taskbar value.</summary>
+    public bool ShowTemperatureInTaskbar { get; set; }
+
+    /// <summary>The computer's battery, or the emptiest wireless device, as a taskbar value.</summary>
+    public bool ShowBatteryInTaskbar { get; set; }
+
+    /// <summary>"Small", "Medium" or "Large".</summary>
+    public string TaskbarSize { get; set; } = "Medium";
+
+    /// <summary>One line of values instead of two.</summary>
+    public bool TaskbarCompact { get; set; }
+
+    /// <summary>Network rates left of the other values instead of right.</summary>
+    public bool TaskbarNetworkFirst { get; set; }
+
+    /// <summary>Windows notifications for a hot graphics card, a full drive, a lost connection, full memory, low batteries.</summary>
+    public bool ShowAlerts { get; set; } = true;
+
+    /// <summary>Graphics card temperature in °C from which a warning is shown.</summary>
+    public int GpuTemperatureAlert { get; set; } = 85;
+
+    /// <summary>Fill level of a drive in percent from which a warning is shown.</summary>
+    public int DriveFullAlert { get; set; } = 95;
+
+    /// <summary>A line of values over full-screen apps, where the taskbar values are hidden.</summary>
+    public bool ShowOverlay { get; set; }
+
+    /// <summary>"TopLeft", "TopRight", "BottomLeft" or "BottomRight".</summary>
+    public string OverlayCorner { get; set; } = "TopLeft";
+
+    /// <summary>Pinned panels by name with their position (left, top), restored at the next start.</summary>
+    public Dictionary<string, double[]> PinnedPanels { get; set; } = new();
+
     public bool ShowCpuInTaskbar { get; set; } = true;
 
     public bool ShowMemoryInTaskbar { get; set; } = true;
