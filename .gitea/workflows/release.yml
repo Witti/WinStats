@@ -40,7 +40,6 @@ jobs:
           -p:IncludeNativeLibrariesForSelfExtract=true
           -p:EnableCompressionInSingleFile=true
           -p:Version=${{ env.VERSION }}
-          -p:UpdateFeed=${{ github.server_url }}/api/v1/repos/${{ github.repository }}/releases/latest
           -o publish
 
       - name: Package

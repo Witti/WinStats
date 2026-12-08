@@ -12,9 +12,10 @@
     <RootNamespace>WinStats</RootNamespace>
     <Product>WinStats</Product>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <!-- Release pipelines pass the real version and the address of their "latest release" API. -->
+    <!-- Release pipelines pass the real version; local builds are "dev" and never check for updates. -->
     <Version>0.0.0-dev</Version>
-    <UpdateFeed></UpdateFeed>
+    <!-- Where every build looks for updates: the public releases on GitHub. -->
+    <UpdateFeed>https://api.github.com/repos/Witti/WinStats/releases/latest</UpdateFeed>
     <Description>System monitor for the Windows taskbar</Description>
     <Authors>Daniel Wittberger</Authors>
     <Copyright>Copyright (c) 2026 Daniel Wittberger, MIT License</Copyright>
