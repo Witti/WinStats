@@ -65,3 +65,11 @@ Für GitHub (`.github/workflows`) und Gitea (`.gitea/workflows`) gibt es je zwei
 
 Auf GitHub laufen beide auf `windows-latest`. Für Gitea sind sie auf einen Linux-Runner (`ubuntu-latest`) ausgelegt;
 die Windows-App wird dort mit `EnableWindowsTargeting` gebaut. Wer einen Windows-Runner hat, kann `runs-on` umstellen.
+
+## Lizenz
+
+[MIT](LICENSE) © 2026 Daniel Wittberger.
+
+Verwendete Bibliotheken: [Microsoft.Diagnostics.Tracing.TraceEvent](https://github.com/microsoft/perfview) und
+[System.Management](https://github.com/dotnet/runtime) (beide MIT), für die Tests [xUnit](https://github.com/xunit/xunit)
+(Apache 2.0). WinStats ist von [Stats](https://github.com/exelban/stats) für macOS inspiriert, übernimmt aber keinen Code daraus.

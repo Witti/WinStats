@@ -45,7 +45,7 @@ jobs:
       - name: Package
         run: |
           command -v zip >/dev/null || (apt-get update -qq && apt-get install -y -qq zip)
-          zip -j "WinStats-${VERSION}-win-x64.zip" publish/WinStats.exe README.md
+          zip -j "WinStats-${VERSION}-win-x64.zip" publish/WinStats.exe README.md LICENSE
 
       # Uses the runner's automatic token, which may create releases in this repository.
       - name: Create release

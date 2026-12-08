@@ -10,6 +10,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>WinStats</AssemblyName>
     <RootNamespace>WinStats</RootNamespace>
+    <Product>WinStats</Product>
+    <Description>Systemmonitor für die Windows-Taskleiste</Description>
+    <Authors>Daniel Wittberger</Authors>
+    <Copyright>Copyright (c) 2026 Daniel Wittberger, MIT-Lizenz</Copyright>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- WPF takes its DPI awareness from the manifest; the WinForms analyzer would prefer its own API. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
